@@ -1,0 +1,77 @@
+name: Rice Wall — Blender Cycles test render (manual)
+# Free standard GitHub-hosted Linux runners only. Manual start, film branch only. Renders PNG plates as artifacts.
+on:
+  # Started by committing scripts/rice-wall/render-job.json on the claude/rice-wall branch (never main).
+  push:
+    branches: [claude/rice-wall]
+    paths: [scripts/rice-wall/render-job.json]
+permissions:
+  contents: read
+concurrency:
+  group: rice-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read and validate the render job
+        id: job
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json
+          d=json.load(open('scripts/rice-wall/render-job.json'))
+          for k in ('script','shot','first','last','samples'): print(f"{k.upper()}={d[k]}")
+          PY
+          cat "$GITHUB_ENV" | tail -5
+      - name: Validate
+        run: |
+          [[ "$SCRIPT" =~ ^scripts/rice-wall/[a-z0-9_]+\.py$ ]] && test -f "$SCRIPT"
+          [[ "$SHOT" =~ ^[a-z0-9_]+$ ]] && [[ "$FIRST" =~ ^[0-9]+$ ]] && [[ "$LAST" =~ ^[0-9]+$ ]] && [[ "$SAMPLES" =~ ^[0-9]+$ ]]
+      - name: Cache Blender 4.2.3 LTS
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-4.2.3-linux-x64
+          key: blender-4.2.3-linux-x64
+      - name: Install Blender 4.2.3 LTS (checksum verified)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSLO https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          curl -sSL https://download.blender.org/release/Blender4.2/blender-4.2.3.sha256 | grep linux-x64.tar.xz | sha256sum -c -
+          tar -xJf blender-4.2.3-linux-x64.tar.xz && rm blender-4.2.3-linux-x64.tar.xz
+      - name: System libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 >/dev/null
+      - name: Render this part
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          n=$((LAST-FIRST+1)); per=$(( (n+5)/6 )); a=$((FIRST+PART*per)); b=$((a+per-1)); [ $b -gt $LAST ] && b=$LAST
+          mkdir -p out
+          if [ $a -le $LAST ]; then
+            "$RUNNER_TEMP/blender-4.2.3-linux-x64/blender" -b --factory-startup -t 0 -P "$SCRIPT" -- "$SHOT" "$a" "$b" out 2>&1 | tee blender.log | grep -E "RENDERED|ALL FRAMES|Error|Traceback|Fra:.*Sample 1/" | tail -n 200
+            grep -q 'ALL FRAMES DONE' blender.log
+          fi
+          ls out | head
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: rice-${{ env.SHOT }}-p${{ matrix.part }}
+          path: out
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Upload log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rice-${{ env.SHOT }}-log-p${{ matrix.part }}
+          path: blender.log
+          retention-days: 3
