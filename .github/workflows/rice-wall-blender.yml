@@ -6,7 +6,7 @@ on:
     branches: [claude/rice-wall]
     paths: [scripts/rice-wall/render-job.json]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: rice-${{ github.ref }}
   cancel-in-progress: false
@@ -75,3 +75,33 @@ jobs:
           name: rice-${{ env.SHOT }}-log-p${{ matrix.part }}
           path: blender.log
           retention-days: 3
+  collect:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read job
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json
+          d=json.load(open('scripts/rice-wall/render-job.json'))
+          for k in ('shot','first'): print(f"{k.upper()}={d[k]}")
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rice-${{ env.SHOT }}-p*
+          path: frames
+          merge-multiple: true
+      - name: Encode near-lossless plate and commit it to the plates branch
+        run: |
+          ls frames | head; n=$(ls frames/*.png | wc -l); echo "frames: $n"
+          mkdir -p "$RUNNER_TEMP/pl" && cd "$RUNNER_TEMP/pl"
+          git init -q && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth 1 origin claude/rice-wall-plates 2>/dev/null; then git checkout -q -b claude/rice-wall-plates FETCH_HEAD; else git checkout -q --orphan claude/rice-wall-plates; fi
+          mkdir -p plates
+          ffmpeg -v error -y -framerate 30 -start_number "$FIRST" -i "$GITHUB_WORKSPACE/frames/${SHOT}_%04d.png" -c:v libx264 -preset slow -crf 6 -pix_fmt yuv444p "plates/${SHOT}.mp4"
+          cp "$GITHUB_WORKSPACE"/frames/track_*.json plates/ 2>/dev/null || true
+          git add plates && git commit -q -m "Plate: ${SHOT} (run ${{ github.run_id }})" && git push -q origin HEAD:claude/rice-wall-plates
+          ls -la plates

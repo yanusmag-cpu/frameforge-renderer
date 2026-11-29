@@ -144,10 +144,7 @@ def mat_brick(name='Brick', tones=((0.30, 0.28, 0.26), (0.42, 0.39, 0.35), (0.52
     n2 = _noise(nt, 40.0, 4, .5)
     dr = _ramp(nt, [(0.35, (0.55, 0.52, 0.48)), (0.7, (1, 1, 1))])
     nt.links.new(n.outputs['Fac'], dr.inputs['Fac'])
-    ao = nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.15; ao.samples = 8
-    aor = _ramp(nt, [(0.0, (0.35, 0.32, 0.3)), (1.0, (1, 1, 1))]); nt.links.new(ao.outputs['AO'], aor.inputs['Fac'])
     col = _mul(nt, r.outputs['Color'], dr.outputs['Color'], fac=dirt)
-    col = _mul(nt, col, aor.outputs['Color'])
     nt.links.new(col, p.inputs['Base Color'])
     rr = nt.nodes.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.72; rr.inputs['To Max'].default_value = 0.95
     nt.links.new(n2.outputs['Fac'], rr.inputs['Value']); nt.links.new(rr.outputs['Result'], p.inputs['Roughness'])

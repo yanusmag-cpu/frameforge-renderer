@@ -63,8 +63,6 @@ surf_bm = surf.modifiers.new('sub', 'SUBSURF'); surf_bm.levels = 3; surf_bm.subd
 tex = bpy.data.textures.new('Bubbles', 'CLOUDS'); tex.noise_scale = 0.12
 drv = bpy.data.objects.new('BubbleDriver', None); L.link(drv)
 d = surf.modifiers.new('disp', 'DISPLACE'); d.texture = tex; d.strength = 0.018; d.texture_coords = 'OBJECT'; d.texture_coords_object = drv
-stm = L.cube('Steam', (1.1, 1.1, 1.3), (0, -0.06, 1.85), steam)
-stm_map = steam.node_tree.nodes[steam['map']]
 rice_map = rice.node_tree.nodes[rice['map']]
 
 # ---------------- work table, utensils, sacks, baskets, buckets
@@ -131,7 +129,6 @@ for f in range(1, 121):
     for i, fo in enumerate(flames):
         fo.scale = (0.7 + 0.08 * math.sin(f * .9 + i), 0.7, 1.8 + 0.35 * math.sin(f * 1.3 + i * 2)); fo.keyframe_insert('scale', frame=f)
     drv.location = (0.003 * f, 0.002 * f, 0.004 * f); drv.keyframe_insert('location', frame=f)
-    stm_map.inputs['Location'].default_value = (0.0, 0.0, -0.035 * f); stm_map.inputs['Location'].keyframe_insert('default_value', frame=f)
     rice_map.inputs['Location'].default_value = (0.0006 * f, 0.0, 0.0); rice_map.inputs['Location'].keyframe_insert('default_value', frame=f)
 
 L.compositor(sc, glow=0.35)
