@@ -514,7 +514,8 @@ torus('treadwheel', 1.6, 0.08, (cx_ - 1.1, cy_, PZ + 1.8), (0, math.pi / 2, 0), 
 torus('treadwheel', 1.6, 0.08, (cx_ - 1.6, cy_, PZ + 1.8), (0, math.pi / 2, 0), M['wood'])
 for k in range(8): cyl('wheel_spoke', 0.04, 3.2, (cx_ - 1.35, cy_, PZ + 1.8), (k * math.pi / 8, 0, 0), M['woodd'], 6)
 cyl('crane_rope', 0.02, 4.0, (cx_, cy_ + 5.3, PZ + 6.0), material=M['hair_cloth'], verts=6)
-box('crane_load', cx_ - 0.4, cx_ + 0.4, cy_ + 4.9, cy_ + 5.7, PZ + 3.2, PZ + 3.9, CONC)
+for k in range(4): amphora(cx_ - 0.25 + 0.17 * k, cy_ + 5.3, PZ + 3.1, 0.75, k)
+torus('crane_net', 0.45, 0.03, (cx_, cy_ + 5.3, PZ + 3.6), (0, 0, 0), M['hair_cloth'])
 TRO = (-1.2, 34.4)
 box('ash_trough', TRO[0] - 0.9, TRO[0] + 0.9, TRO[1] - 0.5, TRO[1] + 0.5, PZ, PZ + 0.55, M['wood'])
 box('ash_mix', TRO[0] - 0.8, TRO[0] + 0.8, TRO[1] - 0.4, TRO[1] + 0.4, PZ + 0.3, PZ + 0.5, MUSH)
@@ -561,22 +562,6 @@ for k, (w, h) in enumerate([(9.0, 10.0), (7.0, 8.0), (5.2, 7.0)]):
         for s in (-1, 1): box('pharos_win', LHX + s * w / 2 - 0.05 * s, LHX + s * w / 2 + 0.05 * s, LHY - 1.5 + j * 1.0, LHY - 1.0 + j * 1.0, z0 + h * 0.5, z0 + h * 0.7, M['dark'])
 sphere('pharos_fire', 1.4, (LHX, LHY, 27.6), FLAME, 16, (1, 1, 1.4))
 point_light('pharos_light', (LHX, LHY, 28.5), 4000, (1.0, 0.6, 0.25), 1.0)
-# Vesuvius smoking on the horizon + distant hills/town
-VX, VY = -260.0, 330.0
-o = lathe('vesuvius', [(0.001, 0), (200, 0), (120, 40), (45, 95), (32, 110), (20, 104), (0.001, 104)], M['rock_stone'], 40, (VX, VY, -1)); nol(o)
-o = lathe('vesuvius_green', [(0.001, 0), (202, 0), (150, 25), (0.001, 25)], M['leafd'], 40, (VX, VY, -1)); nol(o)
-SMOKE = []
-for k in range(14):
-    rr = random.Random(400 + k)
-    o = sphere('smoke', rr.uniform(10, 18), (VX + rr.uniform(-6, 6), VY, 112 + k * 9), flat('smoke%d' % k, (0.75, 0.72, 0.72), 0.9), 12); nol(o)
-    o.keyframe_insert('location', frame=1); o.location.x += 30 + k * 2; o.location.z += 25; o.keyframe_insert('location', frame=NF); SMOKE.append(o)
-for k in range(12):
-    rr = random.Random(500 + k)
-    o = sphere('hill', 1.0, (rr.uniform(-400, 300), rr.uniform(250, 420), -2), M['hill'], 16, (rr.uniform(40, 90), rr.uniform(20, 40), rr.uniform(15, 35))); nol(o)
-for k in range(30):                                       # white town on the far shore
-    rr = random.Random(600 + k); x = rr.uniform(-160, 60); y = rr.uniform(160, 200)
-    box('town', x, x + rr.uniform(4, 9), y, y + rr.uniform(4, 8), 0, rr.uniform(3, 9), M['cream_plaster'])
-    box('town_roof', x - 0.2, x + 9.2, y - 0.2, y + 8.2, 9, 9.3, M['terra_plaster']).scale = (1, 1, 1)
 GULLS = []
 for k in range(6):                                        # seagulls circling
     me = D.meshes.new('gull'); bm = bmesh.new()
@@ -828,7 +813,10 @@ def ellip(bm, c, r, rot=(0, 0, 0)):
     bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0, matrix=m)
 
 
+exec(open(os.path.join(HERE, 'concrete_detail.py')).read())     # skyline, clouds, Vesuvius, town, harbour/beach/sea/modern clutter
 SC.frame_set(1)
+NPC_AMPH = amphora(0, 0, -150, 0.8); NPC_SACK = sphere('npc_sack', 0.3, (0, 0, -150), M['hair_cloth'], 10, (1, 0.8, 1.1))
+NPC_ROD = cyl('npc_rod', 0.02, 3.2, (0, 0, -150), material=M['wood'], verts=6)
 WICKER = toon('wood_wicker', (0.78, 0.55, 0.28))
 def basket_b(bm):
     lathe_bm(bm, [(0.001, -0.18), (0.2, -0.18), (0.27, 0.0), (0.3, 0.14), (0.28, 0.16)], 20)
@@ -918,6 +906,19 @@ for f in range(1, NF + 1):
             keyp(bl, f, Vector((UND + 0.4 * math.sin(i * 1.7 + u * 4), 0.3 * math.cos(i * 2.3), max(-5.3, z))))
     else:
         for bl in UBLOB: keyp(bl, f, AWAY)
+    p = prop_of('porter', f) if 'porter' in HANDS else {}
+    if p.get('amph'): keyp(NPC_AMPH, f, hand_world('porter', f, 1, 0.12) + Vector((0, 0, -0.1)), (0, 0.5, 0))
+    else: keyp(NPC_AMPH, f, AWAY)
+    p = prop_of('porter2', f) if 'porter2' in HANDS else {}
+    if p.get('sack'):
+        a, b = hand_world('porter2', f, 0, 0.12), hand_world('porter2', f, 1, 0.12); keyp(NPC_SACK, f, (a + b) / 2)
+    else: keyp(NPC_SACK, f, AWAY)
+    p = prop_of('fisher', f) if 'fisher' in HANDS else {}
+    if p.get('rod'):
+        a, b = hand_world('fisher', f, 0, 0.12), hand_world('fisher', f, 1, 0.12); d = (b - a).normalized()
+        keyp(NPC_ROD, f, a + d * 1.5, d.to_track_quat('Z', 'Y').to_euler())
+    else: keyp(NPC_ROD, f, AWAY)
+for o in [NPC_AMPH, NPC_SACK, NPC_ROD]: finish_keys(o, 'LINEAR')
 for o in [BASKET, BASKET2, SHOVEL, CUP, CHUNK] + POUR + PUFF + CBITS + SPLASH + UBLOB:
     finish_keys(o, 'LINEAR')
 for o in SPLASH + PUFF + CBITS: finish_keys(o, 'CONSTANT')

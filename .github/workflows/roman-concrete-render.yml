@@ -52,7 +52,7 @@ jobs:
       - name: Draw the 2D cast (one process per character)
         working-directory: ${{ env.FILM }}
         run: |
-          for w in marcus lucius dave; do python concrete_cast.py cast $w > cast_$w.log 2>&1 & done; wait
+          for w in marcus lucius dave porter porter2 fisher merchant sailor craner kid netman; do python concrete_cast.py cast $w > cast_$w.log 2>&1 & done; wait
           tail -n 2 cast_*.log; ls cast | wc -l
       - name: Build the Blender world
         working-directory: ${{ env.FILM }}
@@ -104,6 +104,7 @@ jobs:
         env:
           MODE: ${{ needs.plan.outputs.mode }}
         run: |
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" --delete claude/persian-ice-video || true
           mkdir out && cp roman-concrete-$MODE.mp4 out/ && cd out
           git init -q -b claude/roman-concrete-video && git config user.name 'github-actions[bot]' && git config user.email 'noreply@github.com'
           git add . && git commit -q -m "Roman concrete film: $MODE video from run ${{ github.run_id }}"

@@ -35,7 +35,18 @@ STAGE = {
 }
 
 
-def walk_pos(who, t):          # Lucius runs down the pier toward Marcus
+HAR_SHOTS = ('dump', 'bro', 'ash', 'stronger', 'years', 'basket', 'end')
+NPC = {'porter': 'walk', 'fisher': (2.75, 20.0, PZ + 0.05), 'merchant': (-6.0, -6.5, PZ + 0.05), 'sailor': (-8.3, 21.0, 0.3),
+       'craner': (-3.25, 28.0, PZ + 0.05), 'porter2': (1.9, 12.0, PZ + 0.05)}
+for _n, _p in NPC.items(): STAGE[_n] = {sh: _p for sh in HAR_SHOTS}
+STAGE['kid'] = {'wrecks': (-38.5, -3.4, 0.3)}
+STAGE['netman'] = {'wrecks': (-31.2, -4.6, 0.42)}
+
+
+def walk_pos(who, t):          # Lucius runs down the pier toward Marcus; the porter carries amphorae along the quay
+    if who == 'porter':
+        u = (t / 9.0) % 2.0; u = u if u < 1 else 2 - u
+        return (-10.0 + 20.0 * u, -3.2, PZ + 0.05)
     a = T['bro'][0]; u = min(1.0, (t - a) / 1.2)
     return (-1.7, 33.0 + 4.6 * (1 - (1 - u) ** 2), PZ + 0.05)
 
@@ -66,8 +77,8 @@ CAM = [
     (16.35, (CRK + 0.0, -3.2, 1.6), (CRK + 0.0, 0.0, 1.2), 32),
     (19.49, (CRK + 0.0, -2.4, 1.4), (CRK + 0.0, 0.0, 1.2), 40),
     # years: time-lapse, crane up and round the whole harbour as the sun races
-    (19.50, (34.0, 10.0, 18.0), (0.0, 30.0, 2.0), 22),
-    (22.59, (-30.0, 8.0, 22.0), (0.0, 32.0, 2.0), 22),
+    (19.50, (26.0, 4.0, 14.0), (0.0, 30.0, 2.0), 20),
+    (22.59, (-22.0, 6.0, 16.0), (0.0, 32.0, 2.0), 20),
     # modern: a modern pier crumbles next to the Roman one
     (22.60, (MOD + 5.0, -8.6, 2.5), (MOD + 5.6, 8.0, 1.4), 16),
     (25.89, (MOD + 4.8, -7.8, 2.5), (MOD + 5.0, 8.0, 1.5), 17),

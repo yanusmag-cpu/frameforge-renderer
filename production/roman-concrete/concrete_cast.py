@@ -9,7 +9,7 @@ from concrete_story import *
 from lipsync import analyse
 
 OUT = sys.argv[1]
-WHO = sys.argv[2:] or ['marcus', 'lucius', 'dave']
+WHO = sys.argv[2:] or ['marcus', 'lucius', 'dave', 'porter', 'porter2', 'fisher', 'merchant', 'sailor', 'craner', 'kid', 'netman']
 CW, CH, CX = 768, 1024, 384
 MPP = 2.25 / CH
 INK = R.INK
@@ -20,7 +20,17 @@ OUTFIT = {
     'lucius': dict(body=(0.35, 0.62, 0.92), details=['belt', 'hem'], trim=(0.95, 0.9, 0.75), hat='hair', hair_col=(0.42, 0.24, 0.1)),
     'dave':   dict(body=(1.0, 0.5, 0.05), details=['hem', 'belt'], trim=(0.85, 0.88, 0.85), hat='hair', hat3d=True, hair_col=(0.2, 0.14, 0.08)),
 }
-BEARD = {'marcus': ('short', (0.42, 0.36, 0.33)), 'lucius': None, 'dave': ('short', (0.25, 0.17, 0.1))}
+OUTFIT.update(
+    porter=dict(body=(0.92, 0.78, 0.5), details=['belt', 'hem'], trim=(0.6, 0.35, 0.15), hat='headband', band_col=(0.9, 0.2, 0.15), hair_col=(0.15, 0.1, 0.06)),
+    porter2=dict(body=(0.55, 0.7, 0.4), details=['belt', 'hem'], trim=(0.3, 0.45, 0.2), hat='hair', hair_col=(0.1, 0.07, 0.05)),
+    fisher=dict(body=(0.3, 0.45, 0.65), details=['belt'], trim=(0.2, 0.3, 0.5), hat='hair', hair_col=(0.6, 0.6, 0.6)),
+    merchant=dict(body=(0.75, 0.2, 0.5), details=['toga'], toga_col=(0.98, 0.95, 0.88), trim=(1.0, 0.75, 0.2), hat='hair', hair_col=(0.2, 0.12, 0.06)),
+    sailor=dict(body=(0.95, 0.95, 0.9), details=['belt', 'hem'], trim=(0.2, 0.35, 0.8), hat='headband', band_col=(0.15, 0.35, 0.85), hair_col=(0.3, 0.18, 0.08)),
+    craner=dict(body=(0.85, 0.55, 0.3), details=['belt', 'hem'], trim=(0.5, 0.25, 0.1), hat='hair', hair_col=(0.08, 0.05, 0.04)),
+    kid=dict(body=(1.0, 0.82, 0.3), details=['belt'], trim=(0.8, 0.4, 0.1), hat='hair', hair_col=(0.5, 0.28, 0.1)),
+    netman=dict(body=(0.62, 0.5, 0.38), details=['belt', 'hem'], trim=(0.4, 0.3, 0.2), hat='headband', band_col=(0.95, 0.9, 0.8), hair_col=(0.25, 0.15, 0.08)))
+BEARD = {'porter': ('short', (0.15, 0.1, 0.06)), 'porter2': None, 'fisher': ('long', (0.85, 0.85, 0.85)), 'merchant': None, 'sailor': ('curly', (0.3, 0.18, 0.08)),
+         'craner': ('short', (0.08, 0.05, 0.04)), 'kid': None, 'netman': ('short', (0.25, 0.15, 0.08)),'marcus': ('short', (0.42, 0.36, 0.33)), 'lucius': None, 'dave': ('short', (0.25, 0.17, 0.1))}
 
 
 def sm(a, b, t): t = min(1, max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t)
@@ -150,6 +160,39 @@ def pose(who, f):
         P['hand'] = {0: (cx - 100, 620), 1: (cx + 100, 620)}
         if k > 0.3: P['hand'] = {0: (cx - 120, 250), 1: (cx + 120, 250)}           # hands on his head
         if fp > 0.3: P['hand'] = {1: (cx + 30, 300), 0: (cx - 110, 640)}; P['fam'] = 'tired'   # facepalm
+    elif who in ('porter', 'porter2'):
+        feet, b, hdx, ln, a = R.walk_front(t + (0.4 if who == 'porter2' else 0), cx, 1.5)
+        if who == 'porter2':
+            ph = (t * 0.5) % 1.0; lift = math.sin(math.pi * ph)
+            P.update(fam='tired', bend=10 + 20 * lift, lean=0.15 * lift)
+            P['hand'] = {0: (cx - 90, 700 - 220 * lift), 1: (cx + 90, 700 - 220 * lift)}; prop = dict(sack=1)
+        else:
+            P.update(foot=feet, bob=b, hip_dx=hdx, lean=0.04 + ln, fam='happy')
+            P['hand'] = {1: (cx + 70, 300), 0: (cx - 120 + 30 * math.sin(a), 680)}; prop = dict(amph=1)
+    elif who == 'fisher':
+        jerk = max(0.0, math.sin(t * 1.7)) ** 8
+        P.update(sit=1, fam='bored' if jerk < 0.5 else 'shock', look=(0.6, 0.4))
+        P['hand'] = {0: (cx + 60, 760 - 60 * jerk), 1: (cx + 140, 700 - 90 * jerk)}; prop = dict(rod=1, jerk=jerk)
+    elif who == 'merchant':
+        w_ = math.sin(t * 8)
+        P.update(fam='happy', look=(0.5, 0))
+        P['hand'] = {1: (cx + 200 + 40 * w_, 260), 0: (cx - 100, 620)}; P['hshape'] = {1: 'open'}
+    elif who == 'sailor':
+        ph = math.sin(t * 4)
+        P.update(fam='angry' if ph > 0.6 else 'tired', lean=0.1 * ph)
+        P['hand'] = {0: (cx + 60, 420 + 120 * ph), 1: (cx + 70, 560 - 120 * ph)}; prop = dict(rope=1)
+    elif who == 'craner':
+        feet, b, hdx, ln, a = R.walk_front(t, cx, 1.2)
+        P.update(foot=feet, bob=b, hip_dx=hdx, lean=0.15, fam='tired')
+        P['hand'] = {0: (cx - 150, 420), 1: (cx + 150, 420)}
+    elif who == 'kid':
+        j = abs(math.sin(t * 6))
+        P.update(fam='laugh', bob=-60 * j, look=(-0.5, 0))
+        P['hand'] = {0: (cx - 180, 300 - 60 * j), 1: (cx + 180, 300 - 60 * j)}; P['hshape'] = {0: 'open', 1: 'open'}
+    elif who == 'netman':
+        sh_ = math.sin(t * 5)
+        P.update(fam='happy', look=(0.3, 0.4))
+        P['hand'] = {0: (cx - 180, 560 + 40 * sh_), 1: (cx + 180, 560 - 40 * sh_)}; prop = dict(net=1)
     if talking(who, t):
         S.TALK['mouth'] = float(OPEN[f - 1]); S.TALK['vis'] = VIS[f - 1]; P['expr_fix'] = 'talk'
     return P, prop
@@ -202,7 +245,7 @@ def run(who):
         P, prop = pose(who, f)
         if P is None:
             blank.write_to_png(path); sp.clear(); continue
-        hard = any(k in prop for k in ('basket', 'basket2', 'shovel', 'chunk'))
+        hard = any(k in prop for k in ('basket', 'basket2', 'shovel', 'chunk', 'rod'))
         for h in list(P['hand']):
             if hard: continue
             if h not in sp: sp[h] = (Spring(P['hand'][h][0], 0.22, 0.6), Spring(P['hand'][h][1], 0.26, 0.58))
