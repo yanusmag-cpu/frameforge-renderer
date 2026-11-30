@@ -4,7 +4,7 @@ import sys, wave, subprocess, numpy as np
 from scipy import signal
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from persia_story import DUR, T, CUE
+from concrete_story import DUR, T, CUE
 
 SR = 44100; N = int(round(DUR * SR)); rng = np.random.default_rng(3)
 fx = np.zeros(N, np.float32)
@@ -132,41 +132,46 @@ def crackle(t0, t1, g):
     for tc in np.arange(t0, t1, 0.03): put(tc + rng.uniform(0, 0.02), filt(nz(0.01), 3000, 9000) * env(int(0.01 * SR), 0.0005, 0.002), g * rng.uniform(0.2, 1))
 
 
-a = lambda n: T[n][0]
-for t in np.arange(0.15, 3.3, 1 / 2.7): step(t, 0.16)                       # Darius trudging
-swish(1.35, 0.6, 0.1)
-for k in range(2): slurp(3.45 + 0.77 * k, 0.15); clink(3.75 + 0.77 * k, 0.1)
-for t in np.arange(4.95, 6.0, 0.29): swish(t, 0.15, 0.06)                   # fanning
-whoosh(6.0, 0.3, 0.2); whoosh(6.85, 0.45, 0.32)                             # arms out, whip to the dome
-knock(CUE['needed'] - 0.1, 0.2); knock(CUE['needed'] + 0.25, 0.12); knock(CUE['needed'] + 0.5, 0.1)    # hollow empty jar
-whoosh(9.95, 0.3, 0.2, up=False)
-pour(9.95, 14.0, 0.18)
-for t in np.arange(10.1, 14.0, 1 / 3.0): step(t, 0.13)
-gust(14.0, 2.4, 0.3)
-creak(CUE['flood'] - 0.1, 0.7, 0.18); pour(CUE['flood'] + 0.1, 19.2, 0.3); splash(CUE['flood'] + 0.15, 0.2)
-whoosh(19.25, 0.35, 0.15)
-for t in (20.9, 21.9): snore(t, 0.2)
-crackle(CUE['froze'], 22.7, 0.08)
-whoosh(22.85, 0.25, 0.15)
-for n in range(3):
-    crunch(23.89 + 0.62 * n, 0.35); crunch(24.2 + 0.62 * n, 0.3)
-whoosh(25.45, 0.25, 0.15)
-for t in np.arange(25.5, 27.05, 1 / 3.0): step(t, 0.14)
-x = filt(nz(1.6), 200, 1200); put(25.45, fade(x, 0.1, 0.2), 0.12)               # sledge scraping
-whoosh(27.05, 0.5, 0.3, up=True); whoosh(28.2, 0.3, 0.15)
-for c in ('sand', 'clay', 'lime', 'ash'): swish(CUE[c] - 0.15, 0.25, 0.12); puff(CUE[c] + 0.2, 0.15)
-knock(CUE['egg'] + 0.12, 0.2); splash(CUE['egg'] + 0.35, 0.08)
-put(CUE['goat'] + 0.05, filt(nz(0.05), 2000, 8000) * env(int(0.05 * SR), 0.001, 0.01), 0.25); bleat(CUE['goat'] + 0.1, 0.3)
-whoosh(34.55, 0.35, 0.2)
-for c_ in (CUE['thick'] - 0.1, CUE['thick'] + 0.2, CUE['heat']): knock(c_, 0.3)
-whoosh(37.3, 0.4, 0.2); whoosh(38.6, 0.8, 0.22, up=False); thud(CUE['buried'] + 0.5, 0.3); clink(CUE['buried'] + 0.55, 0.15)
-gust(39.85, 1.9, 0.35); whoosh(CUE['down'] - 0.2, 0.5, 0.2, up=False)
-chatter(41.8, 43.8, 0.12)
-whoosh(43.85, 0.25, 0.15)
-for t in np.arange(43.9, 45.6, 0.25): swish(t, 0.12, 0.06)
-whoosh(45.65, 0.3, 0.15)
-for k in range(4): slurp(45.9 + 0.77 * k, 0.14); clink(46.15 + 0.77 * k, 0.09)
-whoosh(48.45, 0.2, 0.12); ting(CUE['cool'] - 0.05, 1800, 0.18)
+
+def bubbles(t0, t1, g):
+    for tb in np.arange(t0, t1, 0.09):
+        tt = np.arange(int(0.08 * SR)) / SR; f0 = rng.uniform(300, 900)
+        put(tb + rng.uniform(0, 0.05), (np.sin(2 * np.pi * (f0 + 2500 * tt) * tt) * np.exp(-tt * 40)).astype(np.float32), g * rng.uniform(0.4, 1))
+
+
+def wave_crash(t, g):
+    x = filt(nz(1.6), 200, 6000); tt = np.arange(len(x)) / SR
+    put(t, x * np.minimum(1, tt / 0.05) * np.exp(-tt * 2.2), g); thud(t, g * 0.6)
+
+
+def scrape(t, g):
+    x = filt(nz(0.3), 800, 5000); tt = np.arange(len(x)) / SR; put(t, x * np.sin(np.pi * tt / 0.3), g)
+
+
+def gull(t, g):
+    tt = np.arange(int(0.35 * SR)) / SR; f = 1900 - 900 * tt / 0.35
+    put(t, (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / 0.35) * (0.6 + 0.4 * np.sin(2 * np.pi * 25 * tt))).astype(np.float32), g)
+
+
+pour(0.45, 2.8, 0.22); [splash(t, 0.1) for t in np.arange(0.7, 2.8, 0.35)]; swish(0.25, 0.35, 0.1); gull(0.9, 0.05)
+whoosh(2.85, 0.25, 0.15)
+for t in np.arange(2.95, 4.05, 0.19): step(t, 0.2)
+x = filt(nz(2.4), 150, 2000); put(5.3, fade(x * (0.6 + 0.4 * np.sin(np.arange(len(x)) / SR * 2.5)), 0.4, 0.6), 0.1)        # wave lapping the beach
+crunch(CUE['wrecks'] + 0.05, 0.3); [knock(CUE['wrecks'] + 0.3 + 0.06 * k, 0.05) for k in range(5)]
+whoosh(7.9, 0.5, 0.3, up=False); bubbles(8.0, 9.3, 0.08); thud(9.0, 0.25)
+whoosh(9.3, 0.25, 0.15)
+for k in range(3): scrape(9.6 + 0.95 * k, 0.18); puff(10.2 + 0.95 * k, 0.18)
+for k in range(9): ting(12.4 + 0.18 * k, 900 + 160 * k, 0.1)
+whoosh(14.15, 0.25, 0.15)
+for k in range(2): slurp(14.3 + 1.1 * k, 0.1)
+wave_crash(CUE['stronger'] - 0.25, 0.45); splash(CUE['stronger'] - 0.1, 0.25)
+crunch(CUE['cracks'], 0.25); whoosh(CUE['seal'] - 0.2, 0.6, 0.2); ting(CUE['seal'] + 0.4, 1700, 0.18)
+whoosh(19.5, 1.4, 0.25); whoosh(21.0, 1.4, 0.25)
+whoosh(22.6, 0.3, 0.18)
+for k in range(10): crunch(CUE['crumbling'] - 0.1 + 0.13 * k, 0.12); splash(CUE['crumbling'] + 0.4 + 0.12 * k, 0.07)
+knock(CUE['fifty'] + 0.05, 0.2)
+whoosh(25.9, 0.25, 0.15); swish(CUE['basket'] - 0.2, 0.35, 0.15)
+whoosh(28.0, 0.25, 0.15); pour(28.6, 30.8, 0.2); [splash(t, 0.08) for t in np.arange(28.8, 30.8, 0.35)]; gull(29.8, 0.06); gull(30.7, 0.05)
 
 vo = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
                                   capture_output=True, check=True).stdout, np.float32)[:N]

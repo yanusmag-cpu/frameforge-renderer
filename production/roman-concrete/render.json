@@ -1,0 +1,12 @@
+{
+  "film": "roman-concrete",
+  "title": "Romans Threw Concrete in the Sea",
+  "mode": "full",
+  "frames": 955,
+  "fps": 30,
+  "renderWidth": 720,
+  "renderHeight": 1280,
+  "samples": 2,
+  "sample": [[1, 150], [151, 300]],
+  "full": [[1, 160], [161, 320], [321, 480], [481, 640], [641, 800], [801, 955]]
+}
