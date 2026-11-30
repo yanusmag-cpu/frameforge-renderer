@@ -1,0 +1,35 @@
+name: Persian ice film - deliver an earlier run
+# Joins the chunk artifacts of a finished render run and puts the MP4 on the claude/persian-ice-video branch.
+on:
+  push:
+    branches: [claude/persian-ice]
+    paths: [production/persian-ice/deliver.json]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  deliver:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 -c "import json;d=json.load(open('production/persian-ice/deliver.json'));print('run='+str(d['run_id']));print('mode='+d['mode'])" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: persian-ice-${{ steps.p.outputs.mode }}-chunk-*
+          merge-multiple: true
+          path: chunks
+          run-id: ${{ steps.p.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: Join + soundtrack + deliver
+        env:
+          MODE: ${{ steps.p.outputs.mode }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls chunks/chunk_*.mp4 | sort -V | sed "s#^#file '$PWD/#; s#\$#'#" > list.txt; cat list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -an -c:v copy video.mp4
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 video.mp4)
+          mkdir out && ffmpeg -v error -y -i video.mp4 -i production/persian-ice/mix.wav -t $D -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart out/persian-ice-$MODE.mp4
+          cd out && git init -q -b claude/persian-ice-video && git config user.name 'github-actions[bot]' && git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add . && git commit -q -m "Persian ice film: $MODE video from run ${{ steps.p.outputs.run }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" claude/persian-ice-video
