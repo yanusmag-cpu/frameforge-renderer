@@ -145,7 +145,7 @@ def pose(who, f):
         elif sh == 'water':
             tip = sm(CUE['needed'] - 0.3, CUE['needed'] + 0.15, t)
             P.update(fam='confused' if tip > 0.5 else 'happy', look=(0.4, -0.6 * tip))
-            P['hand'] = {0: (cx - 75, 470 - 120 * tip), 1: (cx + 75, 470 - 120 * tip)}
+            P['hand'] = {0: (cx - 80, 640 - 60 * tip), 1: (cx + 80, 640 - 60 * tip)}
             prop = dict(jar=1, tip=tip)
             if tip > 0.9: P['head_tilt'] = 0.12 * math.sin(t * 8)       # shakes the jar, nothing comes out
         elif sh == 'flood':

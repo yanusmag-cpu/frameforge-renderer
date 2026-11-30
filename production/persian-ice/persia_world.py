@@ -709,7 +709,7 @@ if ad and ad.action:
 PLANES, HANDS = {}, {}
 FLZ = (1024 - 1000) * 2.25 / 1024
 for who, places in STAGE.items():
-    pl = sprite_plane('spr_' + who, '%s/%s/0001.png' % (CAST, who), NF, 2.25, 0.75, (0, 0, -90), 0.62, cam)
+    pl = sprite_plane('spr_' + who, '%s/%s/0001.png' % (CAST, who), NF, 2.25, 0.75, (0, 0, -90), 0.8, cam)
     nol(pl); PLANES[who] = pl
     for n in pl.active_material.node_tree.nodes:
         if n.type == 'TEX_IMAGE': n.interpolation = 'Linear'
@@ -788,7 +788,7 @@ def ellip(bm, c, r, rot=(0, 0, 0)):
 
 SC.frame_set(1)
 # --- Darius' water jar (tips upside down, empty)
-JAR = mk('prop_jar', lambda bm: lathe_bm(bm, [(0.001, -0.3), (0.12, -0.29), (0.2, -0.18), (0.22, 0.0), (0.16, 0.15), (0.07, 0.22), (0.08, 0.28), (0.001, 0.28)]), [M['clay']])
+JAR = mk('prop_jar', lambda bm: lathe_bm(bm, [(0.001, -0.21), (0.08, -0.2), (0.14, -0.13), (0.155, 0.0), (0.11, 0.1), (0.05, 0.15), (0.055, 0.2), (0.001, 0.2)]), [M['clay']])
 # --- Bahram's oil lamp (+ real light)
 LAMP = mk('prop_lamp', lambda bm: (lathe_bm(bm, [(0.001, 0), (0.1, 0.02), (0.13, 0.06), (0.06, 0.1), (0.001, 0.1)]),
                                    ellip(bm, Vector((0.13, 0, 0.08)), (0.06, 0.03, 0.02))), [M['clay']])

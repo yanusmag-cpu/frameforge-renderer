@@ -1,12 +1,46 @@
 {
   "film": "persian-ice",
   "title": "How Ancient Persians Made Ice in the Desert",
-  "mode": "sample",
+  "mode": "full",
   "frames": 1518,
   "fps": 30,
   "renderWidth": 720,
   "renderHeight": 1280,
   "samples": 2,
-  "sample": [[1, 150], [151, 300]],
-  "full": [[1, 253], [254, 506], [507, 759], [760, 1012], [1013, 1265], [1266, 1518]]
+  "sample": [
+    [
+      1,
+      150
+    ],
+    [
+      151,
+      300
+    ]
+  ],
+  "full": [
+    [
+      1,
+      253
+    ],
+    [
+      254,
+      506
+    ],
+    [
+      507,
+      759
+    ],
+    [
+      760,
+      1012
+    ],
+    [
+      1013,
+      1265
+    ],
+    [
+      1266,
+      1518
+    ]
+  ]
 }
