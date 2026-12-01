@@ -1,0 +1,11 @@
+{
+  "film": "Grandma Went Over Niagara Falls in a Barrel (Annie Edson Taylor, 1901)",
+  "mode": "full",
+  "renderWidth": 720,
+  "renderHeight": 1280,
+  "samples": 2,
+  "fps": 30,
+  "full": [[1, 179], [180, 358], [359, 537], [538, 716], [717, 895], [896, 1074]],
+  "sample": [[1, 150], [151, 300]],
+  "run": 1
+}
