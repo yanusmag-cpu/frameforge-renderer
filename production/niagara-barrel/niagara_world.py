@@ -141,9 +141,9 @@ AWN = [stripes('awn_rw', (0.88, 0.14, 0.12), (0.98, 0.94, 0.85)), stripes('awn_b
 wd = D.worlds.new('w'); SC.world = wd; wd.use_nodes = True; nt = wd.node_tree; bg = nt.nodes['Background']
 tc = node(nt, 'ShaderNodeTexCoord'); spx = node(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'], spx.inputs[0])
 rmp = node(nt, 'ShaderNodeValToRGB'); nt.links.new(spx.outputs[2], rmp.inputs[0])
-rmp.color_ramp.elements[0].position = 0.0; rmp.color_ramp.elements[0].color = (1.0, 0.82, 0.58, 1)
-e2 = rmp.color_ramp.elements.new(0.06); e2.color = (0.6, 0.82, 1.0, 1)
-e3 = rmp.color_ramp.elements.new(0.25); e3.color = (0.2, 0.55, 1.0, 1)
+rmp.color_ramp.elements[0].position = 0.0; rmp.color_ramp.elements[0].color = (0.62, 0.84, 1.0, 1)
+e2 = rmp.color_ramp.elements.new(0.06); e2.color = (0.3, 0.62, 1.0, 1)
+e3 = rmp.color_ramp.elements.new(0.25); e3.color = (0.1, 0.42, 1.0, 1)
 rmp.color_ramp.elements[1].position = 0.65; rmp.color_ramp.elements[1].color = (0.04, 0.24, 0.8, 1)
 dirn = node(nt, 'ShaderNodeVectorMath', operation='MULTIPLY'); dirn.inputs[1].default_value = (1.0, 1.0, 3.2)
 nt.links.new(tc.outputs['Generated'], dirn.inputs[0])

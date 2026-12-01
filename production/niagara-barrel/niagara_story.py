@@ -37,7 +37,11 @@ def brink_y(x):                                 # horseshoe: the centre of the c
 def bank_x(side): return side * 58.0           # river banks (river is ~116 m wide above the falls)
 
 
-RAIL = (-62.5, 40.0, 0.8)                       # Table Rock lookout (Canadian side) - left bank, beside the falls
+def gorge_x(y):                                 # |x| of the gorge rim (the top land edge) downstream of the falls
+    return 58.0 if y < 0 else 60.0 + 6.0 * math.sin(y / 23.0) * min(1.0, y / 30.0) + 0.05 * y
+
+
+RAIL = (-gorge_x(40.0) - 2.4, 40.0, 0.8)        # Table Rock lookout: she stands 0.8 m behind the iron railing on solid paving                       # Table Rock lookout (Canadian side) - left bank, beside the falls
 CATBANK = (-61.6, -70.0)                        # launch spot on the left bank upstream
 BASIN = (6.0, 34.0, -H_DROP)                    # where the barrel bobs up below the falls
 ROCKS = (34.0, 22.0, -H_DROP)                   # rocks at the foot where the cat's barrel washed up
@@ -50,9 +54,9 @@ def barrel_path(t):
         a, b = 0.0, CUE['hookover']
         if t < b:
             u = t / b; y = -62 + 44 * u ** 1.2
-            return (2.0 * math.sin(t * 1.3), y + brink_y(0) + 18, 0.15 + 0.12 * math.sin(t * 6)), (0.35 * math.sin(t * 2.1), 0.3 * math.sin(t * 1.7), t * 0.8)
+            return (2.0 * math.sin(t * 1.3), y + brink_y(0) + 18, 0.15 + 0.12 * math.sin(t * 6)), (0.12 * math.sin(t * 2.1), 0.1 * math.sin(t * 1.7), 0.0)
         tt = t - b
-        return (0.0, brink_y(0) + 6.0 * tt, 0.15 - 4.9 * tt * tt), (1.2 * tt + 0.2, 0.5 * tt, b * 0.8 + 0.4 * tt)
+        return (0.0, brink_y(0) + 5.0 * tt, 0.15 - 0.5 * G_EFF * 0.55 * tt * tt), (0.25 * tt, 0.15 * tt, 0.0)
     if sh == 'drift':
         a, b = T['drift']; u = (t - a) / (b - a)
         return (0.6 * math.sin(t), -44 + 22 * u + brink_y(0) + 18, 0.15 + 0.1 * math.sin(t * 5)), (0.25 * math.sin(t * 2.3), 0.2 * math.sin(t * 1.9), 0.4 * t)
@@ -69,7 +73,7 @@ def barrel_path(t):
 
 
 STAGE = {
-    'annie':   {'broke': (ROOM + 0.0, 0.0, 0.0), 'plan': (RAIL[0] + 1.0, RAIL[1], RAIL[2]), 'cattest': (CATBANK[0] + 1.2, CATBANK[1] + 0.3, LAND_Z),
+    'annie':   {'hook': 'barrel', 'broke': (ROOM + 0.0, 0.0, 0.0), 'plan': (RAIL[0] + 1.0, RAIL[1], RAIL[2]), 'cattest': (CATBANK[0] + 1.2, CATBANK[1] + 0.3, LAND_Z),
                 'friend': (CATBANK[0] + 1.0, CATBANK[1] + 1.2, LAND_Z), 'straps': (INT, 0.0, 0.0), 'alive': 'barrel', 'poor': (TOWN + 2.0, 1.4, 0.0),
                 'end': (RAIL[0] + 1.0, RAIL[1], RAIL[2])},
     'cat':     {'cattest': 'catwalk', 'catfine': (ROCKS[0] + 0.3, ROCKS[1] - 0.9, ROCKS[2] + 0.2)},
@@ -106,9 +110,7 @@ def boat_at(t):
 
 CAM = [
     # hook: chasing the barrel down the rapids, over the brink, diving after it into the mist
-    (0.00, (4.5, -66.0, 1.6), (0.5, -50.0, 0.4), 22),
-    (CUE['hookover'] - 0.05, (3.2, -26.0, 1.4), (0.0, -14.0, -2.0), 22),
-    (5.93, (1.6, -12.0, -14.0), (0.0, -2.0, -40.0), 20),
+
     # broke: her bare little room, counting what's left
     (5.94, (ROOM + 1.6, -2.6, 1.55), (ROOM + 0.0, 0.0, 1.05), 26),
     (8.84, (ROOM + 1.0, -1.8, 1.45), (ROOM + 0.0, 0.0, 1.15), 32),

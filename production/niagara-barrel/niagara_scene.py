@@ -16,6 +16,7 @@ for f in range(1, NF + 1):
     if sh == 'rescue' and t > CUE['open_']:                       # the lid pops off and tumbles away
         tt = t - CUE['open_']; ALID.location = (0.0, -0.9 * tt, 0.78 + 1.6 * tt - 4.9 * tt * tt * 0.5); ALID.rotation_euler = (2.5 * tt, 0.6 * tt, 0)
     elif sh == 'alive': ALID.location = (0.9, -1.2, -0.2); ALID.rotation_euler = (1.5, 0, 0.4)
+    elif sh == 'hook': ALID.location = (0, 0, -60); ALID.rotation_euler = (0, 0, 0)
     else: ALID.location = (0, 0, 0.78); ALID.rotation_euler = (0, 0, 0)
     ALID.keyframe_insert('location', frame=f); ALID.keyframe_insert('rotation_euler', frame=f)
     # the cat's barrel
@@ -44,7 +45,7 @@ INTL.data.energy = 120; INTL.data.keyframe_insert('energy', frame=F(21.6)); INTL
 for f in range(1, NF + 1):
     t = (f - 1) / FPS
     if shot_at(t) == 'thief':
-        p = stage_pos('manager', t); CART.location = (p[0] + 1.25, -0.6, 0.0)
+        p = stage_pos('manager', t); CART.location = (p[0] + 1.35, -0.6, 0.0)
     else: CART.location = AWAY
     CART.keyframe_insert('location', frame=f)
 for o in (ABARREL, ALID, CBARREL, CLID, ROW, ILID, CART): finish_keys(o)
@@ -68,8 +69,9 @@ OVR = ('hook', 'drift', 'smash')
 def cam_frame(t):
     sh = shot_at(t); B = Vector(barrel_path(t)[0])
     if sh == 'hook':
-        if t < CUE['hookover']: return B + Vector((2.6 + 0.15 * math.sin(t * 13), -8.0, 1.3 + 0.12 * math.sin(t * 17))), B + Vector((0, 9.0, -0.4)), 22
-        tt = t - CUE['hookover']; return Vector((2.4, brink_y(0) - 7.0 + 10.0 * tt, 1.6 + 2.5 * tt)), B, 22 - 2 * tt
+        if t < CUE['hookover']: return B + Vector((1.6 + 0.12 * math.sin(t * 13), -4.6, 1.9 + 0.1 * math.sin(t * 17))), B + Vector((0, 3.5, 1.0)), 24
+        tt = t - CUE['hookover']; k = sm_(0, 0.5, tt)
+        return B + Vector((1.6, -4.6, 1.9)).lerp(Vector((2.0, 4.5, 3.0)), k), B + Vector((0, 0, 0.9)), 24
     if sh == 'drift': return B + Vector((-2.2, -7.0, 1.3)), B + Vector((0.4, 10.0, -0.7)), 24
     if sh == 'smash': return B + Vector((4.0, 6.5, 1.5)) if t < LAND_T else Vector((9.0, brink_y(0) + 8.0 + 14.0, -H_DROP + 6.0)) + Vector((math.sin(t * 50), 0, math.cos(t * 43))) * 0.15 * math.exp(-(t - LAND_T) * 4), B, 24
     return None
@@ -183,18 +185,23 @@ def hand_world(who, f, h, fwd=0.1):
 def prop_of(who, f): return (HANDS[who].get(f) or {}).get('prop', {})
 
 
-# ---------------------------------------------------------------- held props: crowbar, oar
+# ---------------------------------------------------------------- held props: crowbar into the lid seam, oars on the boat's oarlocks
+for k, o in enumerate(OARS): o.parent = ROW
 for f in range(1, NF + 1):
-    t = (f - 1) / FPS
-    if shot_at(t) not in ('rescue', 'alive'):
-        keyp(CROWBAR, f, AWAY); keyp(OARS[0], f, AWAY); keyp(OARS[1], f, AWAY); continue
-    SC.frame_set(f)
-    for who, o in (('resc1', CROWBAR), ('resc2', OARS[0])):
-        p = prop_of(who, f); a, b = hand_world(who, f, 0, 0.12), hand_world(who, f, 1, 0.12)
-        if p and a is not None and b is not None:
-            d = (b - a).normalized(); keyp(o, f, a - d * (0.15 if who == 'resc1' else 0.9), d.to_track_quat('Z', 'Y').to_euler())
-        else: keyp(o, f, AWAY)
-    keyp(OARS[1], f, AWAY)
+    t = (f - 1) / FPS; sh = shot_at(t)
+    for k, side in enumerate((-1, 1)):
+        ph = t * 3.0 if (sh == 'rescue' and t < T['rescue'][0] + 1.0) else 1.2
+        Bl = Vector((side * 1.9, 0.35 + 0.55 * math.sin(ph), 0.0 + 0.3 * max(0.0, math.cos(ph)))); Hd = Vector((side * 0.15, 0.35 - 0.3 * math.sin(ph), 0.95))
+        d = Hd - Bl; OARS[k].location = Bl; OARS[k].rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); OARS[k].scale = (1, 1, d.length / 2.4)
+        for dp in ('location', 'rotation_euler', 'scale'): OARS[k].keyframe_insert(dp, frame=f)
+    if sh == 'rescue' and T['rescue'][0] + 0.95 < t < CUE['open_'] + 0.3:
+        SC.frame_set(f)
+        a, b = hand_world('resc1', f, 0, 0.12), hand_world('resc1', f, 1, 0.12)
+        tip = ABARREL.matrix_world @ Vector((0.0, 0.0, 0.72))
+        if a is not None and b is not None:
+            m = (a + b) / 2; d = tip - m; keyp(CROWBAR, f, m - d.normalized() * 0.15, d.to_track_quat('Z', 'Y').to_euler()); CROWBAR.scale = (1, 1, (d.length + 0.15) / 1.0); CROWBAR.keyframe_insert('scale', frame=f)
+            continue
+    keyp(CROWBAR, f, AWAY)
 for o in [CROWBAR] + OARS: finish_keys(o, 'LINEAR')
 
 

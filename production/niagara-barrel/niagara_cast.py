@@ -271,7 +271,14 @@ def pose(who, f):
     if who == 'annie':
         P['pre'].append(bun_hair(GREY, messy=1.0 if sh in ('alive', 'poor') else 0.0))
         P['fx'] += [wrinkles]; P['back'].append(lace_collar)
-        if sh == 'broke':
+        if sh == 'hook':                                         # riding the barrel down the rapids and over the edge, screaming
+            P['bob'] = 0.0; P.update(fam='shock', look=(0.0, -0.3) if t < CUE['hookover'] else (0, 0.9))
+            fl = t * 7.0
+            P['hand'] = {0: (cx - 230 + 40 * math.sin(fl), 280 + 70 * math.cos(fl * 1.2)), 1: (cx + 230 + 40 * math.sin(fl + 2), 260 + 70 * math.cos(fl * 1.1))}
+            P['hshape'] = {0: 'open', 1: 'open'}; P['pre'] = [bun_hair(GREY, messy=1.0)]
+            if t > CUE['hookover']: P['bob'] = -50
+            P['post'].append(lambda c, P_, t=t: drips(c, *P_['_head'], R.R_HEAD, t))
+        elif sh == 'broke':
             idea = sm(CUE['plan'] - 0.1, CUE['plan'] + 0.15, t)
             P.update(fam='sad' if idea < 0.5 else 'grin', look=(0.2, 0.8) if idea < 0.5 else (0.6, -0.4))
             P['hand'] = {0: (cx - 60, 640), 1: (cx + 90, 560)}; P['hprops'][1] = 'purse_down'
