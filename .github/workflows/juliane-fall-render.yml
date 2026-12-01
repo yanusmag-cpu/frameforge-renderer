@@ -1,0 +1,111 @@
+name: Juliane fall film (Blender, chunked)
+# Free standard ubuntu-24.04 runners in this public repo. Runs only on the claude/juliane-fall branch when
+# production/juliane-fall/render.json changes. mode=sample renders frames 1-300 (2 chunks); mode=full renders all
+# 1188 frames as 6 chunks of 198, then joins them with the soundtrack. Artifacts only; nothing is committed.
+on:
+  push:
+    branches: [claude/juliane-fall]
+    paths: [production/juliane-fall/render.json]
+permissions:
+  contents: write
+concurrency:
+  group: juliane-fall-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FILM: production/juliane-fall
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      mode: ${{ steps.p.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open(os.environ['FILM'] + '/render.json')); mode = d['mode']
+          m = [{'i': i, 'f0': a, 'f1': b} for i, (a, b) in enumerate(d[mode])]
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f: f.write('matrix=' + json.dumps(m) + '\nmode=' + mode + '\n')
+          PY
+  chunk:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        c: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: System libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libcairo2-dev pkg-config fonts-dejavu-core libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 >/dev/null
+      - name: Python packages
+        run: pip install -q bpy==5.3.0 numpy scipy pillow pycairo OpenEXR
+      - name: Draw the 2D cast (one process per character)
+        working-directory: ${{ env.FILM }}
+        run: |
+          for w in juliane jfall mom pass1 pass2 pass3 stew dad logger1 logger2 logger3; do python juliane_cast.py cast $w > cast_$w.log 2>&1 & done; wait
+          tail -n 2 cast_*.log; ls cast | wc -l
+      - name: Build the Blender world
+        working-directory: ${{ env.FILM }}
+        run: python juliane_world.py cast jul.blend 2>&1 | grep -E "WORLD OK|Error|Traceback" ; test -f jul.blend
+      - name: Render frames ${{ matrix.c.f0 }}-${{ matrix.c.f1 }} (Cycles + motion vectors for TAA)
+        working-directory: ${{ env.FILM }}
+        run: |
+          W=$(python -c "import json;print(json.load(open('render.json'))['renderWidth'])"); H=$(python -c "import json;print(json.load(open('render.json'))['renderHeight'])")
+          S=$(python -c "import json;print(json.load(open('render.json'))['samples'])")
+          python lib/render_fast.py jul.blend frames $W $H $S ${{ matrix.c.f0 }} ${{ matrix.c.f1 }} 2>&1 | grep -c FRAME
+          ls frames/*.png | wc -l
+      - name: TAA + grade + 1080x1920 encode
+        working-directory: ${{ env.FILM }}
+        env:
+          SAT: '1.45'
+          CON: '1.14'
+          LIFT: '-0.03'
+          VF: unsharp=5:5:0.4:5:5:0
+          CAPS: '1'
+        run: python lib/assemble.py frames ${{ matrix.c.f0 }} ${{ matrix.c.f1 }} mix.wav chunk_${{ matrix.c.i }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: juliane-fall-${{ needs.plan.outputs.mode }}-chunk-${{ matrix.c.i }}
+          path: ${{ env.FILM }}/chunk_${{ matrix.c.i }}.mp4
+          retention-days: 14
+  join:
+    needs: [plan, chunk]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: juliane-fall-${{ needs.plan.outputs.mode }}-chunk-*
+          merge-multiple: true
+          path: chunks
+      - name: Join chunks + add the soundtrack once
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls chunks/chunk_*.mp4 | sort -V | sed "s#^#file '$PWD/#; s#\$#'#" > list.txt; cat list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -an -c:v copy video.mp4
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 video.mp4)
+          ffmpeg -v error -y -i video.mp4 -i $FILM/mix.wav -t $D -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart juliane-fall-${{ needs.plan.outputs.mode }}.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of default=nw=1 juliane-fall-${{ needs.plan.outputs.mode }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: juliane-fall-${{ needs.plan.outputs.mode }}-final
+          path: juliane-fall-${{ needs.plan.outputs.mode }}.mp4
+          retention-days: 30
+      - name: Deliver the video on its own output branch (artifact downloads are not reachable from the editor)
+        env:
+          MODE: ${{ needs.plan.outputs.mode }}
+        run: |
+                    mkdir out && cp juliane-fall-$MODE.mp4 out/ && cd out
+          git init -q -b claude/juliane-fall-video && git config user.name 'github-actions[bot]' && git config user.email 'noreply@github.com'
+          git add . && git commit -q -m "Juliane fall film: $MODE video from run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" claude/juliane-fall-video

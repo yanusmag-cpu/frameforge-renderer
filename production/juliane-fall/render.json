@@ -1,0 +1,11 @@
+{
+  "film": "She Fell 2 Miles and Lived (Juliane Koepcke, LANSA 508)",
+  "mode": "full",
+  "renderWidth": 720,
+  "renderHeight": 1280,
+  "samples": 2,
+  "fps": 30,
+  "full": [[1, 198], [199, 396], [397, 594], [595, 792], [793, 990], [991, 1188]],
+  "sample": [[1, 150], [151, 300]],
+  "run": 1
+}
