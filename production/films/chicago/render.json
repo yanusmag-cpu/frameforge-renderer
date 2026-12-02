@@ -1,0 +1,45 @@
+{
+ "film": "They Lifted a Hotel With the Guests Inside (Chicago 1861)",
+ "mode": "full",
+ "renderWidth": 720,
+ "renderHeight": 1280,
+ "samples": 2,
+ "fps": 30,
+ "full": [
+  [
+   1,
+   169
+  ],
+  [
+   170,
+   338
+  ],
+  [
+   339,
+   507
+  ],
+  [
+   508,
+   676
+  ],
+  [
+   677,
+   845
+  ],
+  [
+   846,
+   1013
+  ]
+ ],
+ "sample": [
+  [
+   1,
+   150
+  ],
+  [
+   151,
+   300
+  ]
+ ],
+ "run": 1
+}
