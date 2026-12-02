@@ -1,0 +1,45 @@
+{
+ "film": "Three Prisoners Left Fake Heads In Their Beds (Alcatraz 1962)",
+ "mode": "full",
+ "renderWidth": 720,
+ "renderHeight": 1280,
+ "samples": 2,
+ "fps": 30,
+ "full": [
+  [
+   1,
+   166
+  ],
+  [
+   167,
+   332
+  ],
+  [
+   333,
+   498
+  ],
+  [
+   499,
+   664
+  ],
+  [
+   665,
+   830
+  ],
+  [
+   831,
+   994
+  ]
+ ],
+ "sample": [
+  [
+   1,
+   150
+  ],
+  [
+   151,
+   300
+  ]
+ ],
+ "run": 1
+}
