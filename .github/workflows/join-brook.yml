@@ -1,0 +1,30 @@
+name: Join Brook Streets frames
+on:
+  push:
+    branches: ['claude/brook-streets-ep1']
+    paths: ['.github/workflows/join-brook.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  join:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: all, merge-multiple: true, run-id: '47838821114', github-token: '${{ github.token }}' }
+      - name: Encode
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls all | wc -l
+          ffmpeg -y -loglevel error -framerate 30 -i all/f_%04d.png -i scripts/brook-streets/narr10.wav \
+            -vf "scale=1080:1920:flags=lanczos,unsharp=5:5:0.6" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -shortest -movflags +faststart production/brook-streets/ep1_10s.mp4
+          mkdir -p production/brook-streets/check
+          for i in 15 45 80 120 165 200 240 285; do cp all/f_$(printf %04d $i).png production/brook-streets/check/; done
+      - name: Commit
+        run: |
+          git config user.name "FrameForge Renderer"; git config user.email "frameforge-renderer@users.noreply.github.com"
+          git add production/brook-streets
+          git commit -m "Brook Streets ep1 10s render [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}

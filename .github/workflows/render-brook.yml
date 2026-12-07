@@ -42,7 +42,7 @@ jobs:
         with: { pattern: 'frames-*', path: all, merge-multiple: true }
       - name: Encode 1080x1920 30fps with narration
         run: |
-          sudo apt-get install -y -qq ffmpeg >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           ls all | wc -l
           ffmpeg -y -loglevel error -framerate 30 -i all/f_%04d.png -i scripts/brook-streets/narr10.wav \
             -vf "scale=1080:1920:flags=lanczos,unsharp=5:5:0.6" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
