@@ -179,6 +179,7 @@ LCOL=[(200,60,60),(60,110,200),(250,190,50),(70,160,90)]
 for side in (1,-1):
     for i in range(30):
         x=HX-55+i*3.6; lc=LCOL[(i//6)%4]; y=(12-0.9)*side
+        if side>0 and abs(x-HX)<8: continue
         rbox((3.4,1.4,11),(x,y,5.5),mat("lk%d"%((i//6)%4),lc,0.35,0.4),0.12)
         for k in range(3): rbox((2.0,0.05,0.12),(x,y-0.72*side,9+k*0.4),mat("vent",(30,30,30),0.4),0.02)
         rbox((0.15,0.2,0.8),(x+1.2,y-0.75*side,5.2),mat("handle",(200,200,205),0.2,1),0.03)
@@ -314,7 +315,7 @@ for k in range(5): sphere(1.4,(random.uniform(-6,6),random.uniform(-2,2),0),SAND
 for k in range(120): sphere(0.08,(DX+random.uniform(-40,40),random.uniform(-90,-10),random.uniform(1,20)),mat("mote",(255,230,180),0.5,emit=2))
 # ================================================================ PHOENIX
 PHX=empty((DX-600,400,260)); PSC=4.5; PHX.scale=(PSC,PSC,PSC)
-PG=mat("pgold",(255,180,40),0.35,0.6,emit=3); PO=mat("porange",(255,110,20),0.4,0.2,emit=6); PR=mat("pred",(230,40,20),0.4,0.1,emit=5); PY_=mat("pyel",(255,230,120),0.3,0.3,emit=10)
+PG=mat("pgold",(255,170,30),0.35,0.5,emit=0.8); PO=mat("porange",(255,95,15),0.4,0.2,emit=1.4); PR=mat("pred",(220,35,15),0.4,0.1,emit=1.2); PY_=mat("pyel",(255,215,90),0.3,0.3,emit=3)
 BODY=empty((0,0,0),PHX)
 sphere(3.2,(0,0,0),PG,(1,1.8,1),parent=BODY); sphere(2.6,(0,-3.4,0.8),PO,(1,1,1),parent=BODY)
 for k in range(5): sphere(2.2-k*0.2,(0,-1+k*1.4,-1.6-k*0.1),PR if k%2 else PO,(1.0,0.7,0.5),parent=BODY)
@@ -439,10 +440,10 @@ def embers(t,on):
 # ---- global states per location
 def env_school(morning=False):
     (sky((0.55,0.75,0.95),(0.25,0.5,0.9),1.0) if not morning else sky((0.95,0.8,0.65),(0.45,0.6,0.9),1.0))
-    SUN.energy=4.5 if not morning else 3.5; SUN.color=(1,0.95,0.85) if not morning else (1,0.85,0.65); SUNO.rotation_euler=(math.radians(50),0,math.radians(-30 if not morning else -70))
+    SUN.energy=2.6 if not morning else 2.2; SUN.color=(1,0.95,0.85) if not morning else (1,0.85,0.65); SUNO.rotation_euler=(math.radians(50),0,math.radians(-30 if not morning else -70))
 def env_desert(dark=0.0):
-    sky(tuple((1-dark)*a+dark*b for a,b in zip((0.95,0.85,0.65),(0.45,0.22,0.18))),tuple((1-dark)*a+dark*b for a,b in zip((0.2,0.5,0.95),(0.12,0.06,0.18))),1.6-1.1*dark)
-    SUN.energy=7.0*(1-0.8*dark); SUN.color=(1,0.92,0.78); SUNO.rotation_euler=(math.radians(35),0,math.radians(20))
+    sky(tuple((1-dark)*a+dark*b for a,b in zip((0.95,0.85,0.65),(0.45,0.22,0.18))),tuple((1-dark)*a+dark*b for a,b in zip((0.2,0.5,0.95),(0.12,0.06,0.18))),0.75-0.45*dark)
+    SUN.energy=3.4*(1-0.8*dark); SUN.color=(1,0.92,0.78); SUNO.rotation_euler=(math.radians(35),0,math.radians(20))
 STATE={}
 def everyone_away():
     for c in C.values(): hide(c)
@@ -453,7 +454,7 @@ def s_town(t,k):
         x=-40+i*14+3*t; pose(C[n],(x,-20+(i%2)*3,0),math.pi/2,'walk',None,t,i,None,0.35)
 def s_button(t,k):
     EL_PT.energy=2500
-    setcam(L((EX+2.5,-1.0,4.6),(EX+4.6,-2.1,4.1),k),(EX+5.6,-2.5,4.1),45,1.6)
+    setcam(L((EX+1.6,-1.0,4.9),(EX+3.0,-1.7,4.6),k),(EX+5.6,-2.5,4.4),34,2.0)
     PYRGLOW.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=1.5+1.0*math.sin(t*4)
 def s_nobody(t,k):
     HL_A.energy=2200
@@ -477,33 +478,35 @@ def s_class(t,k):
     env_school(); classroom(t); setcam(L((CX-22,-24,12),(CX-14,-20,10),k),(CX+3,14,6),22,8)
     pose(C['Dun'],(CX-4+min(t-5.92,1.0)*10,17,0),math.pi/2 if t<6.92 else 0,'walk' if t<6.92 else 'idle','dn_angry.png',t,1,None,0)
 def s_slam(t,k):
-    env_school(); classroom(t,felix_face='fx_shock.png'); setcam(L((CX+1,4,6),(CX+1.5,5.5,6.2),k),(CX+6,13,4.6),26,4,0.25 if 7.9<t<8.3 else 0,t)
+    env_school(); classroom(t,felix_face='fx_shock.png'); setcam(L((CX-1,1,7),(CX-0.5,2.5,7),k),(CX+6,14,5.0),24,5,0.25 if 7.9<t<8.3 else 0,t)
     pose(C['Dun'],(CX+6,16.4,0),0,'slam','dn_angry.png',t,1,None,0)
     for j,pp in enumerate(PAPERS):
         f=max(0,t-7.95); pp.location=(-3+j*0.5+f*math.sin(j*2)*3,-0.5-f*1.5,4.35+max(0,f*4-f*f*6)); pp.rotation_euler=(f*3*(j%2),f*4,f*2)
     for n in STU: C[n].root.location.z=0.2+(0.4 if 8.0<t<8.25 else 0)
 def s_shout(t,k):
-    env_school(); classroom(t,felix_face='fx_curious.png'); setcam(L((CX+4.5,6.0,6.4),(CX+4.8,7.3,6.3),k),head('Dun'),30,2.4)
+    env_school(); classroom(t,felix_face='fx_curious.png')
     pose(C['Dun'],(CX+6,16.4,0),-0.25,'shout','dn_angry.png',t,1,(CX+2,0,4) if int(t*1.5)%2 else (CX-8,-6,4),0,'Dun','dn_talk.png')
+    setcam(L((CX+5.5,7.0,6.6),(CX+5.6,8.4,6.5),k),head('Dun'),30,2.4)
 def s_felix(t,k):
     env_school(); classroom(t,felix_face='fx_smirk.png'); x,y=DESKS[6]
     setcam(L((x+5.5,y+5.5,5.2),(x+4.0,y+3.2,4.9),k),(x,y-1,4.4),30,2.2)
     C['Felix'].neck.rotation_euler=(0.05,0,-0.45)
     pose(C['Dun'],(CX+6,16.4,0),-0.25,'shout','dn_angry.png',t,1,None,0)
 def s_walkin(t,k):
-    setcam(L((HX-14,-8,5.5),(HX-6,-6,5.5),k),head('Felix'),26,4); HL_A.energy=2200
+    HL_A.energy=2200
     kk=min(1,(t-13.5)/1.4); p=Vector((HX-9,-2,0)).lerp(Vector((HX,9.0,0)),kk)
     pose(C['Felix'],(p.x,p.y),yaw_to((HX-9,-2),(HX,9)) if kk<1 else 0.0,'walk' if kk<1 else 'idle','fx_curious.png',t,1,None,0)
+    setcam(L((HX-14,-8,5.5),(HX-6,-6,5.5),k),head('Felix'),26,4)
     o=ez((t-13.5)/0.6)*(1-ez((t-14.85)/0.25)); HDL.location.x=-2.25-4.2*o; HDR.location.x=2.25+4.2*o
 def s_press(t,k):
-    setcam(L((EX+1.0,-0.8,5.4),(EX+2.8,-1.6,4.8),k),(EX+5.6,-2.5,4.1),34,2.2)
+    setcam(L((EX-2.0,3.2,6.6),(EX-1.2,2.6,6.3),k),(EX+5.2,-2.4,4.3),28,3)
     pose(C['Felix'],(EX+1.6,0.4,0),yaw_to((EX+1.6,0.4),(EX+5.6,-2.5)),'press' if t>15.45 else 'idle','fx_curious.png',t,1,(EX+5.6,-2.5,4.1),0)
     g=0 if t<15.5 else 30*ez((t-15.5)/0.2); PYRGLOW.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=g
     EL_PT.energy=2500
 def s_shake(t,k):
     fl=(math.sin(t*47)>0.2)*(1 if (t*13)%1>0.3 else 0.1); EL_PT.energy=2500*fl+80; ELIGHT.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=12*fl+0.3
-    setcam(L((EX-3.5,-3.6,6.5),(EX-3.0,-3.2,6.2),k),head('Felix'),24,3,0.18,t)
     pose(C['Felix'],(EX+1.0,1.2,0),-0.2,'brace','fx_scared.png',t,1,None,math.sin(t*40)*0.12)
+    setcam(L((EX-3.5,-3.6,6.5),(EX-3.0,-3.2,6.2),k),head('Felix'),24,3,0.18,t)
     PYRGLOW.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=30
 def s_open(t,k):
     env_desert(); ELIGHT.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=12; EL_PT.energy=2500
@@ -541,12 +544,12 @@ def s_ask(t,k):
     env_desert(); desert_crowd(t); near_line(t,stop=True)
     pose(C['Wk'],(DX+7.5,-52,0),yaw_to((DX+7.5,-52),(DX+2.9,-54.5)),'nose','wk_tired.png',t,3,head('Felix'),0)
     fx=DX+min(7.5-4.6,(t-24.48)*4); pose(C['Felix'],(DX+min(2.9,(t-24.48)*3.2),-54.5,0),yaw_to((DX,-54.5),(DX+7.5,-52)),'walk' if t<25.3 else 'tap','fx_curious.png',t,1,head('Wk'))
-    setcam(L((DX-6,-64,5),(DX-4.5,-62,5),k),(DX+5,-53,4.5),26,4)
+    setcam(L((DX-9,-46,5),(DX-8,-47,5),k),(DX+5,-53,4.5),26,4)
 def s_worker(t,k):
     env_desert(); desert_crowd(t); near_line(t,stop=True)
     pose(C['Wk'],(DX+7.5,-52,0),yaw_to((DX+7.5,-52),(DX+2.9,-54.5)),'nose' if t<26.3 else 'idle','wk_tired.png',t,3,head('Felix'),0,'Wk','wk_talk.png')
     pose(C['Felix'],(DX+2.9,-54.5,0),yaw_to((DX+2.9,-54.5),(DX+7.5,-52)),'idle','fx_curious.png',t,1,head('Wk'))
-    setcam(L((DX+3.4,-58.5,5.0),(DX+3.8,-57.6,5.0),k),head('Wk'),32,2.4)
+    setcam(L((DX+3.6,-58.0,5.0),(DX+3.8,-57.2,5.0),k),head('Wk'),32,2.4)
 def s_dark(t,k):
     d=ez((t-28.5)/0.8); env_desert(d); desert_crowd(t); near_line(t,stop=True)
     pose(C['Felix'],(DX+2.9,-54.5,0),0.3,'lookup','fx_shock.png',t,1,(DX-100,100,200)); pose(C['Wk'],(DX+7.5,-52,0),0.0,'lookup','wk_tired.png',t,3,(DX-100,100,200))
@@ -554,7 +557,7 @@ def s_dark(t,k):
     PHX.location=L((DX-900,500,330),(DX-600,350,260),k); phoenix_pose(t); embers(t,True); PL.energy=0
 def phoenix_fly(t):
     # 28.5 -> 34.0 fly from far to over pyramid; then hover
-    if t<34.0: PHX.location=Vector((DX-600,350,260)).lerp(Vector((DX-10,40,120)),ez((t-29.0)/5.0)); PHX.rotation_euler=(0.1,0,1.09*(1-ez((t-32.5)/1.5)))
+    if t<34.0: PHX.location=Vector((DX-600,350,260)).lerp(Vector((DX-10,40,120)),ez((t-28.6)/3.6)); PHX.rotation_euler=(0.1,0,1.09*(1-ez((t-32.5)/1.5)))
     else: PHX.location=Vector((DX-10,40,120))+Vector((math.sin(t)*3,0,math.sin(t*1.6)*4)); PHX.rotation_euler=(0.05,0,0)
     PL.energy=2.0e7*ez((t-29)/2)
 def s_reveal(t,k):
@@ -570,7 +573,7 @@ def s_squawk(t,k):
     h=HEAD.matrix_world.translation; setcam(h+Vector((-30,-34,-6))+Vector((0,6*k,0)),h,40,22,0.3,t)
 def s_tail(t,k):
     env_desert(0.8); desert_crowd(t,True); phoenix_fly(t); phoenix_pose(t,0.5,ez((t-34.8)/0.2)); embers(t,True)
-    tr=TAILR.matrix_world.translation; setcam(tr+Vector((30,60,-30)),tr,30,22,0.2,t)
+    tr=PHX.location+Vector((0,20,0)); setcam(tr+Vector((70,110,-20)),tr,30,22,0.2,t)
 def drops(t):
     for (d,bl,hot,land,t0) in DROPS:
         fall=2.2
@@ -600,12 +603,12 @@ def s_behold(t,k):
     env_desert(0.55); desert_crowd(t,True); phoenix_fly(t); phoenix_pose(t,0.7); embers(t,True); drops(t)
     pose(C['Ph'],(DX-22,-28,3.0),0,'behold','ph_proud.png',t,1,PHX.location,3.0,'Ph','ph_talk.png')
     for i in range(2): pose(C['F%d'%i],(DX-22+(-4 if i==0 else 4),-21,3.0),0,'fan','wk_tired.png',t,i,None,3.0)
-    setcam(L((DX-19,-38.5,6.4),(DX-19.5,-37,7.0),k),head('Ph'),30,2.8)
+    setcam(L((DX-26,-38.5,6.6),(DX-25.5,-37,7.0),k),head('Ph'),28,2.8)
 def s_block(t,k):
     env_desert(0.5); desert_crowd(t,True); phoenix_fly(t); phoenix_pose(t,0.7); drops(t); embers(t,True)
     land=DROPS[0][3]
     pose(C['Felix'],(DX+2.4,-53.5,0),yaw_to((DX+2.4,-53.5),land) if t>43.6 else 0.3,'touch' if t>44.4 else ('brace' if t<43.9 else 'idle'),'fx_shock.png' if t<44.5 else 'fx_dis.png',t,1,land+Vector((0,0,3)))
-    setcam(L((DX-6,-63,4.0),(DX-5,-62,4.2),k),(DX+4,-52.5,3.6),26,4,0.3 if 42.9<t<43.3 else 0,t)
+    setcam(L((DX-4,-45,4.6),(DX-3.5,-46,4.6),k),(DX+4,-52.5,3.6),26,4,0.3 if 42.9<t<43.3 else 0,t)
     for j,s in enumerate(STEAM):
         life=(t*0.7+j*0.13)%1; s.location=land+Vector((math.sin(j*2.3)*2,math.cos(j*1.7)*2,5+life*6)) if t>43.0 else Vector((0,0,-500)); s.scale=(1+life*2,)*3
 def s_bathroom(t,k):
@@ -615,18 +618,18 @@ def s_grab(t,k):
     env_desert(0.35); desert_crowd(t,True); drops(t); phoenix_fly(t); phoenix_pose(t)
     land=DROPS[0][3]; CHUNK.location=land+Vector((-1.6,-2.4,0.4)) if t<49.3 else Vector((0,0,-500)); HCH.hide_render=t<49.3
     pose(C['Felix'],(DX+3.0,-55.2,0),yaw_to((DX+3,-55.2),land),'grab' if t<49.6 else 'hold','fx_happy.png',t,1,land+Vector((-1.6,-2.4,0.4)))
-    setcam(L((DX+0.0,-61,3.6),(DX+0.6,-60,3.8),k),(DX+4.2,-55,2.6),30,3)
+    setcam(L((DX+0.5,-48.5,4.2),(DX+0.8,-49.5,4.2),k),(DX+3.6,-55,3.2),30,3)
 def s_runback(t,k):
     env_desert(0.35); desert_crowd(t,True); phoenix_fly(t); phoenix_pose(t)
     CHUNK.location=(0,0,-500); x=DX+3-(t-50.3)*3.0; y=-55.2-(t-50.3)*7
     pose(C['Felix'],(max(DX,x),max(-61,y),0),yaw_to((DX+3,-55.2),(DX,-62)),'run','fx_happy.png',t,1,None)
     o=1-ez((t-50.9)/0.4); DDL.location.x=-2.3-4.4*o; DDR.location.x=2.3+4.4*o
-    setcam(L((DX+10,-74,5),(DX+8,-76,5.5),k),(DX,-60,6),24,6)
+    setcam(L((DX+9,-44,5),(DX+8,-42,5.5),k),(DX,-60,5),24,6)
 def s_tell(t,k):
     env_school(True); classroom(t,True,'fx_happy.png'); x,y=DESKS[6]
     pose(C['Felix'],(CX+6,8.4,0),math.pi,'hold','fx_happy.png',t,1,head('Dun')); HCH.hide_render=False
     pose(C['Dun'],(CX+6,16.4,0),0,'idle','dn_stare.png',t,1,head('Felix'),0)
-    setcam(L((CX-6,4,7),(CX-3,5.5,7),k),(CX+6,13,5.5),26,5)
+    setcam(L((CX-3,1.5,6.5),(CX-2,3,6.5),k),(CX+6,12,5.0),24,5)
     STU_SEAT(t)
 def STU_SEAT(t): pass
 def s_stare(t,k):
@@ -644,7 +647,7 @@ def s_lookup(t,k):
     env_school(True); classroom(t,True,'fx_shock.png')
     pose(C['Felix'],(CX+6,8.4,0),math.pi,'lookup','fx_shock.png',t,1,(CX+6,8.4,30)); C['Felix'].neck.rotation_euler=(-0.7,0,0)
     pose(C['Dun'],(CX+6,16.4,0),0,'idle','dn_whisp.png',t,1,(CX+6,10,30),0)
-    setcam(L((CX+10.5,10.5,3.8),(CX+10,10.2,3.9),k),head('Felix'),30,2.4)
+    setcam(L((CX-1.5,10.0,3.8),(CX-1.0,10.0,3.9),k),head('Felix'),30,2.4)
 def s_roof(t,k):
     env_school(True)
     PHX.location=Vector((-35,44,50)); PHX.rotation_euler=(0.15,0,0); PHX.scale=(2.6,2.6,2.6)
@@ -686,7 +689,7 @@ sc.render.engine='BLENDER_EEVEE'; sc.eevee.taa_render_samples=int(os.environ.get
 try: sc.eevee.shadow_ray_count=1; sc.eevee.shadow_step_count=2; sc.eevee.shadow_resolution_scale=0.5
 except Exception as e: print(e)
 sc.render.resolution_x=int(os.environ.get('RX','540')); sc.render.resolution_y=int(os.environ.get('RY','960'))
-sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'
+sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=-0.25
 sc.render.image_settings.file_format='PNG'; out=os.environ.get("OUT","frames/f_"); sc.render.filepath=os.path.join(D,out)
 fr=os.environ.get("FRAMES")
 if fr:
