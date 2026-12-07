@@ -25,7 +25,7 @@ jobs:
           if c['mode']=='preview':
               f=c['frames']; n=15; ch=[','.join(map(str,f[i::n])) for i in range(n)]
           else:
-              a,b,n=296,2551,40; step=-(-(b-a+1)//n); ch=[f"{s}-{min(b,s+step-1)}" for s in range(a,b+1,step)]
+              a,b,n=296,2551,20; step=-(-(b-a+1)//n); ch=[f"{s}-{min(b,s+step-1)}" for s in range(a,b+1,step)]
           with open(os.environ['GITHUB_OUTPUT'],'a') as o: o.write('m='+json.dumps(ch)+'\nmode='+c['mode']+'\n')
           PY
   chunk:
@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir -p frames
           if [[ "$C" == *-* ]]; then export FS=${C%-*} FE=${C#*-}; else export FRAMES=$C; fi
-          SAMP=8 RX=720 RY=1280 OUT=frames/f_ python ep1.py 2>&1 | grep -vE "EGL|Deprecat|use_nodes|Fra:|Saved" | tail -20
+          SAMP=8 RX=540 RY=960 OUT=frames/f_ python ep1.py 2>&1 | grep -vE "EGL|Deprecat|use_nodes|Fra:|Saved" | tail -20
           ls frames | wc -l
           echo "N=$(echo $C | tr ',-' '__')" >> $GITHUB_ENV
       - uses: actions/upload-artifact@v4
