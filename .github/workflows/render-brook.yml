@@ -1,0 +1,55 @@
+name: Render Brook Streets (parallel chunks)
+on:
+  push:
+    branches: ['claude/brook-streets-ep1']
+    paths: ['scripts/brook-streets/**', '.github/workflows/render-brook.yml']
+permissions:
+  contents: write
+concurrency:
+  group: brook-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  chunk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        c: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Deps
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1-mesa-dri libglx-mesa0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 >/dev/null
+          pip install -q bpy==5.3.0
+      - name: Render frames
+        working-directory: scripts/brook-streets
+        run: |
+          FS=$(( ${{ matrix.c }}*15+1 )); FE=$(( FS+14 ))
+          mkdir -p frames
+          FS=$FS FE=$FE SAMP=8 RX=720 RY=1280 OUT=frames/f_ python anim.py 2>&1 | grep -vE "EGL|Deprecation" | tail -20
+          ls frames | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: 'frames-${{ matrix.c }}', path: scripts/brook-streets/frames/*.png, retention-days: 2 }
+  join:
+    needs: chunk
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'frames-*', path: all, merge-multiple: true }
+      - name: Encode 1080x1920 30fps with narration
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls all | wc -l
+          ffmpeg -y -loglevel error -framerate 30 -i all/f_%04d.png -i scripts/brook-streets/narr10.wav \
+            -vf "scale=1080:1920:flags=lanczos,unsharp=5:5:0.6" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -shortest -movflags +faststart production/brook-streets/ep1_10s.mp4
+      - name: Commit video
+        run: |
+          git config user.name "FrameForge Renderer"; git config user.email "frameforge-renderer@users.noreply.github.com"
+          git add production/brook-streets/ep1_10s.mp4
+          git commit -m "Brook Streets ep1 10s render [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
