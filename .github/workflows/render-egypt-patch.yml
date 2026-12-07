@@ -2,7 +2,7 @@ name: Patch Pyramid Phoenix
 on:
   push:
     branches: ['claude/brook-streets-ep1']
-    paths: ['scripts/egypt/**', '.github/workflows/render-ep1.yml']
+    paths: ['.github/workflows/render-egypt-patch.yml']
 permissions:
   contents: write
   actions: read
