@@ -1,0 +1,81 @@
+name: Re-render slow pyramid 40s sections in small pieces and assemble
+# Free standard runners. Runs only on pushes to claude/pyramid-40s-fix. Renders the three sections that hit the
+# 4-hour limit in run 50073856538 as 18 small pieces, reuses that run's 9 finished chunks, joins everything
+# losslessly, verifies 1204 frames and commits the silent MP4 to this branch. Voiceover stays private.
+on:
+  push:
+    branches: [claude/pyramid-40s-fix]
+    paths: [.github/workflows/render-pyramid-fix.yml]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: render-pyramid-40s-fix
+  cancel-in-progress: true
+jobs:
+  pieces:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        range: ['506-522', '523-539', '540-556', '557-573', '574-590', '591-606', '708-724', '725-741', '742-758', '759-775', '776-792', '793-808', '1112-1127', '1128-1143', '1144-1159', '1160-1175', '1176-1191', '1192-1204']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Blender 5.3 (bpy) + software OpenGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 \
+            libxrender1 libxkbcommon0 libsm6 ffmpeg >/dev/null
+          pip install -q bpy==5.3.1
+      - name: Render frames ${{ matrix.range }}
+        working-directory: production/pyramid-40s
+        env:
+          R: ${{ matrix.range }}
+        run: |
+          a=${R%-*}; b=${R#*-}
+          python main.py -- --render --frames "$R" --samples 16 2>&1 | grep -vE "EGL Error" | grep -E "append frame|DONE|Error|Traceback" | tail -n 200
+          out=render/pyramid_short_40s_$R.mp4
+          n=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$out")
+          echo "Decoded $n frames"; [ "$n" -eq $(( b - a + 1 )) ]
+          mkdir -p ../../piece && mv "$out" "../../piece/$(printf '%04d' "$a").mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piece-${{ matrix.range }}
+          path: piece/
+          retention-days: 7
+  assemble:
+    needs: pieces
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: piece-*
+          path: parts
+          merge-multiple: true
+      - name: Reuse the finished chunks from run 50073856538
+        run: |
+          for i in 0 1 2 3 4 6 8 9 10; do
+            gh run download 50073856538 -R "$GITHUB_REPOSITORY" -n "pyramid-40s-chunk-$i" -D "old$i"
+            mv "old$i"/*.mp4 "parts/$(printf '%04d' $(( i * 101 + 1 ))).mp4"
+          done
+          ls parts
+      - name: Join, verify and commit
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls parts | sort -n | sed "s|^|file 'parts/|; s|$|'|" > list.txt; cat list.txt
+          mkdir -p output
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy -movflags +faststart output/pyramid_short_40s_silent.mp4
+          n=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 output/pyramid_short_40s_silent.mp4)
+          echo "Decoded $n frames"; [ "$n" -eq 1204 ]
+          git config user.name 'FrameForge Renderer'
+          git config user.email 'frameforge-renderer@users.noreply.github.com'
+          git add output && git commit -qm "Add finished pyramid 40s render (silent)" && git push -q origin HEAD:claude/pyramid-40s-fix
