@@ -1,0 +1,81 @@
+name: Render pyramid 40s Short (Blender Eevee, 12 chunks)
+# Free standard GitHub-hosted Linux runners only. Runs only for pushes to the claude/pyramid-40s branch
+# that touch this film (or by hand). Renders the Blender project in production/pyramid-40s as 12
+# parallel chunks, joins them losslessly and verifies the frame count. Picture only: the voiceover
+# stays private and is added outside this public repository.
+on:
+  push:
+    branches: [claude/pyramid-40s]
+    paths: [production/pyramid-40s/**, .github/workflows/render-blender-pyramid.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: render-pyramid-40s
+  cancel-in-progress: true
+env:
+  FRAMES: 1204
+  CHUNKS: 12
+  SAMPLES: 16
+jobs:
+  chunks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        index: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Blender 5.3 (bpy) + software OpenGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 \
+            libxrender1 libxkbcommon0 libsm6 ffmpeg >/dev/null
+          pip install -q bpy==5.3.1
+      - name: Render chunk ${{ matrix.index }}
+        working-directory: production/pyramid-40s
+        env:
+          I: ${{ matrix.index }}
+        run: |
+          per=$(( (FRAMES + CHUNKS - 1) / CHUNKS ))
+          a=$(( I * per + 1 )); b=$(( a + per - 1 )); [ $b -gt $FRAMES ] && b=$FRAMES
+          echo "Frames $a-$b"
+          python main.py -- --render --frames "$a-$b" --samples "$SAMPLES" 2>&1 | grep -vE "EGL Error" | grep -E "Fra:|append frame|DONE|Error|Traceback" | tail -n 400
+          out=$(ls render/pyramid_short_40s_*.mp4)
+          n=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$out")
+          echo "Decoded $n frames (expected $(( b - a + 1 )))"; [ "$n" -eq $(( b - a + 1 )) ]
+          mkdir -p ../../chunk && mv "$out" "../../chunk/$(printf 'chunk_%02d.mp4' "$I")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyramid-40s-chunk-${{ matrix.index }}
+          path: chunk/
+          retention-days: 7
+  assemble:
+    needs: chunks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pyramid-40s-chunk-*
+          path: chunks
+          merge-multiple: true
+      - name: Join chunks losslessly and verify
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls chunks | sort | sed "s|^|file 'chunks/|; s|$|'|" > list.txt
+          cat list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy -movflags +faststart pyramid_short_40s_silent.mp4
+          n=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 pyramid_short_40s_silent.mp4)
+          ffprobe -v error -show_entries stream=width,height,r_frame_rate -of csv=p=0 pyramid_short_40s_silent.mp4
+          echo "Decoded $n frames"; [ "$n" -eq "$FRAMES" ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyramid-40s-complete
+          path: pyramid_short_40s_silent.mp4
+          retention-days: 30
