@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
-        run: echo "shots=$(python3 -c "import json;print(json.dumps([l.strip() for l in open('production/pyramid-40s-v2/preview_frames.txt') if l.strip()]))")" >> "$GITHUB_OUTPUT"
+        run: echo "shots=$(python3 -c "import json;print(json.dumps([l.strip() for l in open('production/pyramid-40s-v2/preview_frames.txt') if l.strip() and not l.startswith('#')]))")" >> "$GITHUB_OUTPUT"
   stills:
     needs: plan
     runs-on: ubuntu-24.04

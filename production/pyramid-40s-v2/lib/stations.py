@@ -73,7 +73,7 @@ def saw_station():
         dx = 0.24 if i % 2 else -0.24
         key(rig, "location", f, rest + Vector((dx, 0, 0)), "BEZIER")
     # two sawyers + the sand pourer
-    a = Worker("SawyerA", (sx - 1.55, sy + 0.05, 0), facing_deg=90, skin=0, kilt="#F3EBDD", gear="cap",
+    a = Worker("SawyerA", (sx - 1.55, sy + 0.05, 0), facing_deg=90, skin=0, kilt="#F3EBDD", gear="band",
                gear_col="#C8432F", brows="angry", mouth="grit", lean=10, c=c)
     b = Worker("SawyerB", (sx + 1.55, sy - 0.05, 0), facing_deg=-90, skin=2, kilt="#EDE3CF", gear="hair",
                brows="raised", mouth="open", lean=10, extras=("bracelet",), c=c)
@@ -97,8 +97,8 @@ def saw_station():
     return rig
 
 def pourer(c, sx, sy, top):
-    p = Worker("SandPourer", (sx + 0.25, sy + 1.0, 0), facing_deg=6, skin=3, kilt="#F3EBDD", gear="stripe",
-               gear_col="#2A9D8F", brows="neutral", mouth="flat", lean=28, c=c)
+    p = Worker("SandPourer", (sx + 0.25, sy + 1.0, 0), facing_deg=6, skin=3, kilt="#F3EBDD", gear="hair",
+               gear_col="#000000", brows="raised", mouth="flat", lean=28, c=c)
     p.legs(1, l=-10, r=8, kl=10, kr=4)
     jar = sphere("SandJar", (0.15, 0.15, 0.19), (0, 0, 0), mat("Clay", "#B5623A", var=0.12, scale=8), coll_=c,
                  outline=OP)
@@ -237,7 +237,10 @@ def stack_site():
         if k < pre:
             continue
         land = int(f0 + (k - pre) * step)
-        key(b, "location", 1, (x, y, z + 40), "CONSTANT")
+        key(b, "scale", 1, (0, 0, 0), "CONSTANT")          # hidden until its drop starts
+        key(b, "scale", land - 8, (0, 0, 0), "CONSTANT")
+        key(b, "scale", land - 7, (1, 1, 1), "LINEAR")
+        key(b, "location", 1, (x, y, z + 7), "CONSTANT")
         key(b, "location", land - 7, (x, y, z + 7), "LINEAR")
         key(b, "location", land, (x, y, z), "BEZIER")
         key(b, "scale", land - 1, (0.92, 0.92, 1.12), "BEZIER")

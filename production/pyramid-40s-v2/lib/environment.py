@@ -13,8 +13,8 @@ def M():
     return dict(
         sand=stone_mat("Sand", [(0.2, "#B86E3A"), (0.42, "#D69250"), (0.6, P["sand"]), (0.82, "#F4C982")], scale=0.12,
                        violet=0.45, rim=0.05, shadow_col="#6A5490"),
-        lime=stone_mat("Limestone", [(0.15, "#B8915C"), (0.4, P["limestone_dark"]), (0.65, P["limestone"]), (0.92, "#F7E8C8")],
-                       wave=dict(scale=0.35, axis="Z", dist=7), brick=(3.2, 1.6, 0.025), cracks=0.6),
+        lime=stone_mat("Limestone", [(0.3, "#D3B482"), (0.55, "#E2C795"), (0.85, "#EEDAB0")],
+                       wave=dict(scale=0.18, axis="Z", dist=2.0), brick=(3.2, 1.6, 0.025), cracks=0.6),
         lime_blk=stone_mat("LimeBlock", [(0.25, P["limestone_dark"]), (0.6, P["limestone"]), (0.9, "#F7E8C8")],
                            scale=3.0, cracks=1.4),
         casing=stone_mat("Casing", [(0.3, "#E3CC9E"), (0.6, P["casing"]), (0.9, "#FFF3DA")], scale=0.06,
