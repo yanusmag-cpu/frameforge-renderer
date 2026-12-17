@@ -1,0 +1,40 @@
+name: Pyramid V2 - join chunks from a finished render run
+# Free standard runner. Runs only when ASSEMBLE_TRIGGER.txt changes on claude/pyramid-40s-v2. Waits for the render
+# run named in that file to finish, downloads its chunk artifacts, joins them losslessly, verifies 1204 frames and
+# commits output/pyramid_v2_silent.mp4. Renders nothing.
+on:
+  push:
+    branches: [claude/pyramid-40s-v2]
+    paths: [production/pyramid-40s-v2/ASSEMBLE_TRIGGER.txt]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  join:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the render run, then download its chunks
+        run: |
+          RUN=$(head -1 production/pyramid-40s-v2/ASSEMBLE_TRIGGER.txt | tr -dc 0-9)
+          for i in $(seq 1 140); do
+            s=$(gh run view "$RUN" -R "$GITHUB_REPOSITORY" --json status -q .status)
+            [ "$s" = completed ] && break; sleep 60
+          done
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -p 'v2-chunk-*' -D dl
+          mkdir -p parts && find dl -name '*.mp4' -exec mv {} parts/ \;
+          ls parts
+      - name: Join, verify, commit
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          ls parts | sort -n | sed "s|^|file 'parts/|; s|$|'|" > list.txt
+          mkdir -p output
+          ffmpeg -v error -f concat -safe 0 -i list.txt -c copy -movflags +faststart output/pyramid_v2_silent.mp4
+          n=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 output/pyramid_v2_silent.mp4)
+          echo "Decoded $n frames"; [ "$n" -eq 1204 ]
+          git config user.name 'FrameForge Renderer'
+          git config user.email 'frameforge-renderer@users.noreply.github.com'
+          git add output && git commit -qm "Add pyramid V2 render (silent)" && git pull -q --rebase origin claude/pyramid-40s-v2 && git push -q origin HEAD:claude/pyramid-40s-v2

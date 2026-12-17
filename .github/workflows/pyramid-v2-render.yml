@@ -46,6 +46,7 @@ jobs:
         run: |
           per=$(( (FRAMES + CHUNKS - 1) / CHUNKS ))
           a=$(( I * per + 1 )); b=$(( a + per - 1 )); [ $b -gt $FRAMES ] && b=$FRAMES
+          if [ $a -gt $FRAMES ]; then echo "No frames left for this chunk"; mkdir -p ../../chunk; exit 0; fi
           echo "Frames $a-$b"
           python main.py -- --render --frames "$a-$b" --samples "$SAMPLES" 2>&1 | grep -vE "EGL Error" | grep -E "append frame|DONE|Error|Traceback" | tail -n 120
           out=render/pyramid_short_40s_$a-$b.mp4
@@ -56,6 +57,7 @@ jobs:
         with:
           name: v2-chunk-${{ matrix.index }}
           path: chunk/
+          if-no-files-found: ignore
           retention-days: 7
   assemble:
     needs: chunks
