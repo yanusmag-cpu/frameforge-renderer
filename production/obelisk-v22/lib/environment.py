@@ -317,10 +317,15 @@ def far_world(m):
     for i in range(14):
         a = math.radians(25 + i * 9.5 + R.uniform(-3, 3)); d = R.uniform(1000, 1500)
         cx, cy, cz = math.cos(a) * d, math.sin(a) * d, R.uniform(300, 620)
-        for k in range(R.randint(6, 9)):
-            r = R.uniform(28, 60)
-            sphere(f"Cloud{i}_{k}", (r * 1.9, r * 1.1, r * 0.55), (cx + R.uniform(-140, 140), cy + R.uniform(-40, 40),
-                   cz + R.uniform(-12, 18)), m["cloud"], outline=O["far"] * 0.8, seg=20, rings=12, coll_=c)
+        for k in range(R.randint(10, 15)):
+            r = R.uniform(18, 62) * (1.0 - abs(k - 6) * 0.04)
+            sphere(f"Cloud{i}_{k}", (r * R.uniform(1.5, 2.4), r * R.uniform(0.9, 1.3), r * R.uniform(0.35, 0.7)),
+                   (cx + R.uniform(-170, 170), cy + R.uniform(-50, 50), cz + R.uniform(-6, 26) + r * 0.2),
+                   m["cloud"], outline=0.0, seg=20, rings=12, coll_=c)
+    for i in range(10):   # long thin stratus bands low over the horizon
+        a = math.radians(20 + i * 14 + R.uniform(-4, 4)); d = R.uniform(1300, 1800)
+        sphere(f"Stratus{i}", (R.uniform(220, 380), 30, R.uniform(6, 12)), (math.cos(a) * d, math.sin(a) * d, R.uniform(120, 220)),
+               m["cloud"], rot=(0, 0, math.degrees(a) + 90), outline=0.0, seg=24, rings=8, coll_=c)
 
 def dunes(m):
     """Sculpted dune field: rises softly outside the work areas (flat where people stand)."""

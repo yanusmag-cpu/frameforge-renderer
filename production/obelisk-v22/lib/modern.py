@@ -159,7 +159,7 @@ def build():
             for s in (-0.8, 0.8):
                 between(f"Wire{k}{s}", P(x - 12 + s, 42, 8.7), P(x + s, 42, 8.7), 0.015, cable, c)
     cabin = mat("SiteCabin", "#3C7DBF", rough=0.5)
-    box("SiteOffice", (6, 2.6, 2.6), P(-13, -2, 1.3), cabin, bevel=0.05, outline=o, coll_=c)
+    box("SiteOffice", (6, 2.6, 2.6), P(-14, 12, 1.3), cabin, bevel=0.05, outline=o, coll_=c)
     for k, (x, y, col) in enumerate(((14, -4, "#C8282C"), (16, 18, "#E8E8E8"), (-16, 28, "#2E5E9E"))):
         car = empty(f"Pickup{k}", P(x, y), coll_=c, rot=(0, 0, R.uniform(-30, 30)))
         box(f"Pickup{k}Body", (2.0, 5.0, 1.1), (0, 0, 0.9), mat(f"Car{col}", col, rough=0.3, spec=0.6), parent=car, bevel=0.15, outline=o, coll_=c)
@@ -191,4 +191,4 @@ def build():
             r = R.uniform(28, 55)
             sphere(f"MCloud{k}_{j}", (r * 1.9, r * 1.1, r * 0.55), P(math.cos(a) * d + R.uniform(-120, 120),
                    math.sin(a) * d + R.uniform(-40, 40), R.uniform(300, 520)), bpy.data.materials.get("Cloud"),
-                   outline=C.OUTLINE["far"] * 0.8, seg=20, rings=12, coll_=c)
+                   outline=0.0, seg=20, rings=12, coll_=c)

@@ -292,4 +292,6 @@ def build():
     m = E.M()
     E.ground(m); E.dunes(m); E.scatter(m); E.palms(m); E.far_world(m); E.oasis(m)
     _clear_plateau()
-    far_monuments(m); quarry(); crews(); village(m); walkers(); midground()
+    far_monuments(m); quarry(); crews(); village(m); walkers()
+    from . import scatter
+    scatter.dress_quarry(); scatter.dress_desert(); scatter.dress_yard()

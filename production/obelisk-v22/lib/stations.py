@@ -21,13 +21,25 @@ def _copper():
 
 def _dust(name, p, f, c, n=4, spread=0.25, size=0.08, rise=0.25, col="#E9CFA3"):
     m = mat("Dust", col, rough=1, var=0.0, emit=0.15)
+    chip = mat("DustChip", "#7E5E54", var=0.2)
+    for k in range(n):   # flying rock chips: short ballistic arcs
+        ch = box(f"{name}_chip{k}", (size * 0.5, size * 0.4, size * 0.3), p, chip, coll_=c)
+        key(ch, "scale", f - 1, (0, 0, 0), "CONSTANT"); key(ch, "scale", f, (1, 1, 1), "CONSTANT")
+        a = R.uniform(0, 6.283); v = Vector((math.cos(a) * spread * 0.12, math.sin(a) * spread * 0.12, R.uniform(0.05, 0.12)))
+        q = p.copy()
+        for j in range(9):
+            key(ch, "location", f + j, q.copy(), "LINEAR"); q += v; v.z -= 0.03
+            if q.z < p.z - 0.1: q.z = p.z - 0.1; v *= 0.3
+        key(ch, "scale", f + 12, (0, 0, 0), "CONSTANT")
+    n = n * 2
     for k in range(n):
-        d = sphere(f"{name}_{k}", (size, size, size), p + Vector((R.uniform(-.05, .05), R.uniform(-.05, .05), 0)),
+        sz = size * R.uniform(0.45, 1.15)
+        d = sphere(f"{name}_{k}", (sz, sz, sz * 0.75), p + Vector((R.uniform(-.05, .05), R.uniform(-.05, .05), 0)),
                    m, coll_=c, seg=10, rings=6)
         key(d, "scale", f - 1, (0, 0, 0), "CONSTANT")
         key(d, "scale", f, (0.5, 0.5, 0.4), "BEZIER")
         key(d, "scale", f + 9, (1.8, 1.8, 1.3), "BEZIER")
-        key(d, "scale", f + 16, (0, 0, 0), "CONSTANT")
+        key(d, "scale", f + R.randint(13, 20), (0, 0, 0), "CONSTANT")
         key(d, "location", f, d.location.copy(), "BEZIER")
         a = R.uniform(0, 6.283)
         key(d, "location", f + 15, d.location + Vector((math.cos(a) * spread, math.sin(a) * spread, rise)), "BEZIER")
