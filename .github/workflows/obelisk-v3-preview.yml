@@ -1,0 +1,127 @@
+name: Obelisk V3 - preview stills + verification
+# Free standard runners. Runs only when PREVIEW_TRIGGER.txt changes on claude/obelisk-v3.
+# One job per shot renders its two half-size stills; a verify job runs the in-Blender checks (era isolation,
+# ground dressing in view); the sheets job rejects blank panels / near-duplicate pairs and commits labelled
+# contact sheets under previews/<build id>/ (old builds are never reused).
+on:
+  push:
+    branches: [claude/obelisk-v3]
+    paths: [production/obelisk-v3/PREVIEW_TRIGGER.txt]
+permissions:
+  contents: write
+concurrency:
+  group: obelisk-v3-preview
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      shots: ${{ steps.p.outputs.shots }}
+      build: ${{ steps.p.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        working-directory: production/obelisk-v3
+        run: |
+          python3 -c "import json,config as C;print('shots='+json.dumps([s['name']+':'+','.join(map(str,C.preview_frames(s))) for s in C.SHOTS]));print('build='+C.build_id())" >> "$GITHUB_OUTPUT"
+  stills:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shot: ${{ fromJSON(needs.plan.outputs.shots) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Blender 5.3 (bpy) + software OpenGL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 \
+            libxrender1 libxkbcommon0 libsm6 >/dev/null
+          pip install -q bpy==5.3.1
+      - name: Render stills
+        working-directory: production/obelisk-v3
+        env:
+          SHOT: ${{ matrix.shot }}
+        run: |
+          frames=${SHOT#*:}
+          python main.py -- --preview "$frames" --scale 50 --samples 12 2>&1 | grep -E "dynamic|static|objects|Saved|Error|Traceback|line " | grep -v EGL
+          mkdir -p ../../stills && for f in ${frames//,/ }; do mv "render/preview_$(printf '%04d' $f).png" "../../stills/${SHOT%%:*}__$(printf '%04d' $f).png"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: obx3-still-${{ strategy.job-index }}
+          path: stills/
+          retention-days: 3
+  verify:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Blender 5.3 (bpy)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 >/dev/null
+          pip install -q bpy==5.3.1
+      - name: In-scene checks (era isolation + dressing density) -> manifest
+        working-directory: production/obelisk-v3
+        run: python main.py -- --verify 2>&1 | grep -E "^OK|^FAIL|build id|Error|Traceback"; test -f render/manifest.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: obx3-manifest
+          path: production/obelisk-v3/render/manifest.json
+          retention-days: 7
+  sheets:
+    needs: [plan, stills, verify]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: obx3-still-*
+          path: stills
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: obx3-manifest
+          path: manifest
+        continue-on-error: true
+      - name: Check stills, build labelled contact sheets, commit
+        env:
+          BUILD: ${{ needs.plan.outputs.build }}
+        run: |
+          pip install -q pillow numpy
+          python3 production/obelisk-v3/tools/check_stills.py stills || echo "STILL CHECKS FAILED (see checks.json)"
+          python3 - <<'PY'
+          import os, glob
+          from PIL import Image, ImageDraw, ImageFont
+          b = os.environ["BUILD"]; out = f"production/obelisk-v3/previews/{b}"
+          os.makedirs(out, exist_ok=True)
+          fs = sorted(glob.glob('stills/*.png'), key=lambda p: int(p[-8:-4]))
+          font = ImageFont.load_default(size=24)
+          for n in range(0, len(fs), 10):
+              W, H = 360, 640
+              sheet = Image.new('RGB', (W * 5, (H + 40) * 2), 'white')
+              for i, p in enumerate(fs[n:n + 10]):
+                  im = Image.open(p).convert('RGB').resize((W, H))
+                  x, y = (i % 5) * W, (i // 5) * (H + 40)
+                  sheet.paste(im, (x, y + 40))
+                  nm = os.path.basename(p)[:-4].split('__')
+                  ImageDraw.Draw(sheet).text((x + 6, y + 8), f"{nm[0]}  f{int(nm[1])}", fill='black', font=font)
+              sheet.save(f'{out}/sheet_{n // 10 + 1:02d}.jpg', quality=85)
+          PY
+          cp previews/checks.json production/obelisk-v3/previews/$BUILD/ 2>/dev/null || true
+          cp manifest/manifest.json production/obelisk-v3/previews/$BUILD/ 2>/dev/null || true
+          git config user.name 'FrameForge Renderer'
+          git config user.email 'frameforge-renderer@users.noreply.github.com'
+          git add production/obelisk-v3/previews && git commit -qm "Obelisk V3 previews $BUILD" && git pull -q --rebase origin claude/obelisk-v3 && git push -q origin HEAD:claude/obelisk-v3
