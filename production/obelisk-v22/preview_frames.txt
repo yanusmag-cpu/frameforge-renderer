@@ -1,0 +1,25 @@
+# shot:frames (two stills per shot)
+S01_crane_wide:10,30
+S02_operator:48,62
+S03_cable_snap:78,94
+S04_tilt_to_sky:109,121
+S05_arc_into_quarry:146,182
+S06_bedrock_track:219,257
+S07_vs_pyramid_block:296,336
+S08_machines_struggle:374,408
+S09_test_yard:444,478
+S10_researcher_strike:514,548
+S11_grit_groove:585,621
+S12_hourglass:661,701
+S13_zoom_into_trench:741,780
+S14_inside_trench:821,862
+S15_pound_low:903,941
+S16_crew_rhythm:978,1012
+S17_crack:1043,1068
+S18_jaw_drop:1091,1111
+S19_rise_over_obelisk:1141,1180
+S20_aswan_today:1222,1265
+S21_crane_callback:1308,1349
+S22_brutal_grind:1388,1422
+S23_lost_technology:1458,1492
+S24_pick_a_side:1524,1550
