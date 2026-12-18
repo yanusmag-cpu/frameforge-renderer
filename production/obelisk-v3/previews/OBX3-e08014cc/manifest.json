@@ -1,0 +1,515 @@
+{
+ "build_id": "OBX3-e08014cc",
+ "frames": 1564,
+ "fps": 30,
+ "shots": [
+  {
+   "name": "S1a_site_wide",
+   "world": "A",
+   "start": 1,
+   "end": 50
+  },
+  {
+   "name": "S1b_operator",
+   "world": "A",
+   "start": 51,
+   "end": 92
+  },
+  {
+   "name": "S1c_cable_snap",
+   "world": "A",
+   "start": 93,
+   "end": 140
+  },
+  {
+   "name": "S1d_slab_slams",
+   "world": "A",
+   "start": 141,
+   "end": 180
+  },
+  {
+   "name": "S2a_rise_past_boom",
+   "world": "A",
+   "start": 181,
+   "end": 232
+  },
+  {
+   "name": "S2b_dive_into_aswan",
+   "world": "B",
+   "start": 233,
+   "end": 330
+  },
+  {
+   "name": "S3a_researcher_34",
+   "world": "Y",
+   "start": 331,
+   "end": 410
+  },
+  {
+   "name": "S3b_low_side",
+   "world": "Y",
+   "start": 411,
+   "end": 490
+  },
+  {
+   "name": "S3c_yard_wide",
+   "world": "Y",
+   "start": 491,
+   "end": 570
+  },
+  {
+   "name": "S4a_groove_close",
+   "world": "Y",
+   "start": 571,
+   "end": 645
+  },
+  {
+   "name": "S4b_grit_top",
+   "world": "Y",
+   "start": 646,
+   "end": 720
+  },
+  {
+   "name": "S5a_trench_glide",
+   "world": "B",
+   "start": 721,
+   "end": 800
+  },
+  {
+   "name": "S5b_trench_from_rim",
+   "world": "B",
+   "start": 801,
+   "end": 870
+  },
+  {
+   "name": "S6a_pounder_low",
+   "world": "B",
+   "start": 871,
+   "end": 930
+  },
+  {
+   "name": "S6b_pounders_side",
+   "world": "B",
+   "start": 931,
+   "end": 990
+  },
+  {
+   "name": "S6c_rim_crew",
+   "world": "B",
+   "start": 991,
+   "end": 1040
+  },
+  {
+   "name": "S6d_crack",
+   "world": "B",
+   "start": 1041,
+   "end": 1085
+  },
+  {
+   "name": "S6e_jaw_drop",
+   "world": "B",
+   "start": 1086,
+   "end": 1125
+  },
+  {
+   "name": "S6f_walk_away",
+   "world": "B",
+   "start": 1126,
+   "end": 1170
+  },
+  {
+   "name": "S7a_rise_pull_back",
+   "world": "B",
+   "start": 1171,
+   "end": 1260
+  },
+  {
+   "name": "S7b_village_nile_arc",
+   "world": "B",
+   "start": 1261,
+   "end": 1350
+  },
+  {
+   "name": "S8a_hero_arc",
+   "world": "B",
+   "start": 1351,
+   "end": 1440
+  },
+  {
+   "name": "S8b_final_dolly",
+   "world": "B",
+   "start": 1441,
+   "end": 1564
+  }
+ ],
+ "checks": [
+  {
+   "shot": "S1a_site_wide",
+   "frame": 10,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S1a_site_wide",
+   "frame": 40,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S1b_operator",
+   "frame": 59,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S1b_operator",
+   "frame": 83,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S1c_cable_snap",
+   "frame": 102,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S1c_cable_snap",
+   "frame": 130,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S1d_slab_slams",
+   "frame": 148,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S1d_slab_slams",
+   "frame": 172,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S2a_rise_past_boom",
+   "frame": 191,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S2a_rise_past_boom",
+   "frame": 221,
+   "world": "A",
+   "leak": [],
+   "dressing_in_view": 0,
+   "ok": true
+  },
+  {
+   "shot": "S2b_dive_into_aswan",
+   "frame": 252,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 2524,
+   "ok": true
+  },
+  {
+   "shot": "S2b_dive_into_aswan",
+   "frame": 310,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 377,
+   "ok": true
+  },
+  {
+   "shot": "S3a_researcher_34",
+   "frame": 346,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 514,
+   "ok": true
+  },
+  {
+   "shot": "S3a_researcher_34",
+   "frame": 394,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 513,
+   "ok": true
+  },
+  {
+   "shot": "S3b_low_side",
+   "frame": 426,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 525,
+   "ok": true
+  },
+  {
+   "shot": "S3b_low_side",
+   "frame": 474,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 500,
+   "ok": true
+  },
+  {
+   "shot": "S3c_yard_wide",
+   "frame": 506,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 574,
+   "ok": true
+  },
+  {
+   "shot": "S3c_yard_wide",
+   "frame": 554,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 579,
+   "ok": true
+  },
+  {
+   "shot": "S4a_groove_close",
+   "frame": 585,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 451,
+   "ok": true
+  },
+  {
+   "shot": "S4a_groove_close",
+   "frame": 630,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 362,
+   "ok": true
+  },
+  {
+   "shot": "S4b_grit_top",
+   "frame": 660,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 407,
+   "ok": true
+  },
+  {
+   "shot": "S4b_grit_top",
+   "frame": 705,
+   "world": "Y",
+   "leak": [],
+   "dressing_in_view": 315,
+   "ok": true
+  },
+  {
+   "shot": "S5a_trench_glide",
+   "frame": 736,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 430,
+   "ok": true
+  },
+  {
+   "shot": "S5a_trench_glide",
+   "frame": 784,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 359,
+   "ok": true
+  },
+  {
+   "shot": "S5b_trench_from_rim",
+   "frame": 814,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 203,
+   "ok": true
+  },
+  {
+   "shot": "S5b_trench_from_rim",
+   "frame": 856,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 151,
+   "ok": true
+  },
+  {
+   "shot": "S6a_pounder_low",
+   "frame": 882,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 316,
+   "ok": true
+  },
+  {
+   "shot": "S6a_pounder_low",
+   "frame": 918,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 311,
+   "ok": true
+  },
+  {
+   "shot": "S6b_pounders_side",
+   "frame": 942,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 57,
+   "ok": true
+  },
+  {
+   "shot": "S6b_pounders_side",
+   "frame": 978,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 40,
+   "ok": true
+  },
+  {
+   "shot": "S6c_rim_crew",
+   "frame": 1000,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 104,
+   "ok": true
+  },
+  {
+   "shot": "S6c_rim_crew",
+   "frame": 1030,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 90,
+   "ok": true
+  },
+  {
+   "shot": "S6d_crack",
+   "frame": 1049,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 173,
+   "ok": true
+  },
+  {
+   "shot": "S6d_crack",
+   "frame": 1076,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 164,
+   "ok": true
+  },
+  {
+   "shot": "S6e_jaw_drop",
+   "frame": 1093,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 167,
+   "ok": true
+  },
+  {
+   "shot": "S6e_jaw_drop",
+   "frame": 1117,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 162,
+   "ok": true
+  },
+  {
+   "shot": "S6f_walk_away",
+   "frame": 1134,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 395,
+   "ok": true
+  },
+  {
+   "shot": "S6f_walk_away",
+   "frame": 1161,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 355,
+   "ok": true
+  },
+  {
+   "shot": "S7a_rise_pull_back",
+   "frame": 1188,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 388,
+   "ok": true
+  },
+  {
+   "shot": "S7a_rise_pull_back",
+   "frame": 1242,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 1469,
+   "ok": true
+  },
+  {
+   "shot": "S7b_village_nile_arc",
+   "frame": 1278,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 2057,
+   "ok": true
+  },
+  {
+   "shot": "S7b_village_nile_arc",
+   "frame": 1332,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 2082,
+   "ok": true
+  },
+  {
+   "shot": "S8a_hero_arc",
+   "frame": 1368,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 366,
+   "ok": true
+  },
+  {
+   "shot": "S8a_hero_arc",
+   "frame": 1422,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 393,
+   "ok": true
+  },
+  {
+   "shot": "S8b_final_dolly",
+   "frame": 1465,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 383,
+   "ok": true
+  },
+  {
+   "shot": "S8b_final_dolly",
+   "frame": 1539,
+   "world": "B",
+   "leak": [],
+   "dressing_in_view": 383,
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,347 @@
+[
+ {
+  "still": "S1a_site_wide__0010",
+  "flat_fraction": 0.292,
+  "blank_ok": true
+ },
+ {
+  "still": "S1a_site_wide__0040",
+  "flat_fraction": 0.271,
+  "blank_ok": true
+ },
+ {
+  "still": "S1b_operator__0059",
+  "flat_fraction": 0.188,
+  "blank_ok": true
+ },
+ {
+  "still": "S1b_operator__0083",
+  "flat_fraction": 0.375,
+  "blank_ok": true
+ },
+ {
+  "still": "S1c_cable_snap__0102",
+  "flat_fraction": 0.236,
+  "blank_ok": true
+ },
+ {
+  "still": "S1c_cable_snap__0130",
+  "flat_fraction": 0.153,
+  "blank_ok": true
+ },
+ {
+  "still": "S1d_slab_slams__0148",
+  "flat_fraction": 0.451,
+  "blank_ok": false
+ },
+ {
+  "still": "S1d_slab_slams__0172",
+  "flat_fraction": 0.257,
+  "blank_ok": true
+ },
+ {
+  "still": "S2a_rise_past_boom__0191",
+  "flat_fraction": 0.368,
+  "blank_ok": true
+ },
+ {
+  "still": "S2a_rise_past_boom__0221",
+  "flat_fraction": 0.5,
+  "blank_ok": false
+ },
+ {
+  "still": "S2b_dive_into_aswan__0252",
+  "flat_fraction": 0.188,
+  "blank_ok": true
+ },
+ {
+  "still": "S2b_dive_into_aswan__0310",
+  "flat_fraction": 0.194,
+  "blank_ok": true
+ },
+ {
+  "still": "S3a_researcher_34__0346",
+  "flat_fraction": 0.368,
+  "blank_ok": true
+ },
+ {
+  "still": "S3a_researcher_34__0394",
+  "flat_fraction": 0.319,
+  "blank_ok": true
+ },
+ {
+  "still": "S3b_low_side__0426",
+  "flat_fraction": 0.451,
+  "blank_ok": false
+ },
+ {
+  "still": "S3b_low_side__0474",
+  "flat_fraction": 0.347,
+  "blank_ok": true
+ },
+ {
+  "still": "S3c_yard_wide__0506",
+  "flat_fraction": 0.299,
+  "blank_ok": true
+ },
+ {
+  "still": "S3c_yard_wide__0554",
+  "flat_fraction": 0.278,
+  "blank_ok": true
+ },
+ {
+  "still": "S4a_groove_close__0585",
+  "flat_fraction": 0.062,
+  "blank_ok": true
+ },
+ {
+  "still": "S4a_groove_close__0630",
+  "flat_fraction": 0.215,
+  "blank_ok": true
+ },
+ {
+  "still": "S4b_grit_top__0660",
+  "flat_fraction": 0.007,
+  "blank_ok": true
+ },
+ {
+  "still": "S4b_grit_top__0705",
+  "flat_fraction": 0.021,
+  "blank_ok": true
+ },
+ {
+  "still": "S5a_trench_glide__0736",
+  "flat_fraction": 0.0,
+  "blank_ok": true
+ },
+ {
+  "still": "S5a_trench_glide__0784",
+  "flat_fraction": 0.035,
+  "blank_ok": true
+ },
+ {
+  "still": "S5b_trench_from_rim__0814",
+  "flat_fraction": 0.0,
+  "blank_ok": true
+ },
+ {
+  "still": "S5b_trench_from_rim__0856",
+  "flat_fraction": 0.0,
+  "blank_ok": true
+ },
+ {
+  "still": "S6a_pounder_low__0882",
+  "flat_fraction": 0.132,
+  "blank_ok": true
+ },
+ {
+  "still": "S6a_pounder_low__0918",
+  "flat_fraction": 0.076,
+  "blank_ok": true
+ },
+ {
+  "still": "S6b_pounders_side__0942",
+  "flat_fraction": 0.0,
+  "blank_ok": true
+ },
+ {
+  "still": "S6b_pounders_side__0978",
+  "flat_fraction": 0.0,
+  "blank_ok": true
+ },
+ {
+  "still": "S6c_rim_crew__1000",
+  "flat_fraction": 0.111,
+  "blank_ok": true
+ },
+ {
+  "still": "S6c_rim_crew__1030",
+  "flat_fraction": 0.104,
+  "blank_ok": true
+ },
+ {
+  "still": "S6d_crack__1049",
+  "flat_fraction": 0.111,
+  "blank_ok": true
+ },
+ {
+  "still": "S6d_crack__1076",
+  "flat_fraction": 0.111,
+  "blank_ok": true
+ },
+ {
+  "still": "S6e_jaw_drop__1093",
+  "flat_fraction": 0.021,
+  "blank_ok": true
+ },
+ {
+  "still": "S6e_jaw_drop__1117",
+  "flat_fraction": 0.007,
+  "blank_ok": true
+ },
+ {
+  "still": "S6f_walk_away__1134",
+  "flat_fraction": 0.174,
+  "blank_ok": true
+ },
+ {
+  "still": "S6f_walk_away__1161",
+  "flat_fraction": 0.125,
+  "blank_ok": true
+ },
+ {
+  "still": "S7a_rise_pull_back__1188",
+  "flat_fraction": 0.167,
+  "blank_ok": true
+ },
+ {
+  "still": "S7a_rise_pull_back__1242",
+  "flat_fraction": 0.111,
+  "blank_ok": true
+ },
+ {
+  "still": "S7b_village_nile_arc__1278",
+  "flat_fraction": 0.236,
+  "blank_ok": true
+ },
+ {
+  "still": "S7b_village_nile_arc__1332",
+  "flat_fraction": 0.174,
+  "blank_ok": true
+ },
+ {
+  "still": "S8a_hero_arc__1368",
+  "flat_fraction": 0.125,
+  "blank_ok": true
+ },
+ {
+  "still": "S8a_hero_arc__1422",
+  "flat_fraction": 0.153,
+  "blank_ok": true
+ },
+ {
+  "still": "S8b_final_dolly__1465",
+  "flat_fraction": 0.264,
+  "blank_ok": true
+ },
+ {
+  "still": "S8b_final_dolly__1539",
+  "flat_fraction": 0.208,
+  "blank_ok": true
+ },
+ {
+  "shot": "S1a_site_wide",
+  "pair_diff": 11.31,
+  "motion_ok": true
+ },
+ {
+  "shot": "S1b_operator",
+  "pair_diff": 37.58,
+  "motion_ok": true
+ },
+ {
+  "shot": "S1c_cable_snap",
+  "pair_diff": 37.23,
+  "motion_ok": true
+ },
+ {
+  "shot": "S1d_slab_slams",
+  "pair_diff": 28.2,
+  "motion_ok": true
+ },
+ {
+  "shot": "S2a_rise_past_boom",
+  "pair_diff": 36.17,
+  "motion_ok": true
+ },
+ {
+  "shot": "S2b_dive_into_aswan",
+  "pair_diff": 19.96,
+  "motion_ok": true
+ },
+ {
+  "shot": "S3a_researcher_34",
+  "pair_diff": 16.23,
+  "motion_ok": true
+ },
+ {
+  "shot": "S3b_low_side",
+  "pair_diff": 25.85,
+  "motion_ok": true
+ },
+ {
+  "shot": "S3c_yard_wide",
+  "pair_diff": 19.3,
+  "motion_ok": true
+ },
+ {
+  "shot": "S4a_groove_close",
+  "pair_diff": 30.85,
+  "motion_ok": true
+ },
+ {
+  "shot": "S4b_grit_top",
+  "pair_diff": 30.18,
+  "motion_ok": true
+ },
+ {
+  "shot": "S5a_trench_glide",
+  "pair_diff": 21.28,
+  "motion_ok": true
+ },
+ {
+  "shot": "S5b_trench_from_rim",
+  "pair_diff": 12.92,
+  "motion_ok": true
+ },
+ {
+  "shot": "S6a_pounder_low",
+  "pair_diff": 19.44,
+  "motion_ok": true
+ },
+ {
+  "shot": "S6b_pounders_side",
+  "pair_diff": 10.47,
+  "motion_ok": true
+ },
+ {
+  "shot": "S6c_rim_crew",
+  "pair_diff": 13.77,
+  "motion_ok": true
+ },
+ {
+  "shot": "S6d_crack",
+  "pair_diff": 13.08,
+  "motion_ok": true
+ },
+ {
+  "shot": "S6e_jaw_drop",
+  "pair_diff": 14.37,
+  "motion_ok": true
+ },
+ {
+  "shot": "S6f_walk_away",
+  "pair_diff": 15.44,
+  "motion_ok": true
+ },
+ {
+  "shot": "S7a_rise_pull_back",
+  "pair_diff": 21.51,
+  "motion_ok": true
+ },
+ {
+  "shot": "S7b_village_nile_arc",
+  "pair_diff": 19.71,
+  "motion_ok": true
+ },
+ {
+  "shot": "S8a_hero_arc",
+  "pair_diff": 11.63,
+  "motion_ok": true
+ },
+ {
+  "shot": "S8b_final_dolly",
+  "pair_diff": 12.69,
+  "motion_ok": true
+ }
+]
